@@ -8,10 +8,10 @@ const token = (name: 'admin' | 'viewer') => (JSON.parse(readFileSync(join(tmpdir
 
 test('вход по токену: наблюдатель видит своё пространство и не может менять', async ({ page }) => {
   await page.goto('/')
-  await page.locator('[name=token]').fill('неверный')
+  await page.locator('[name=secret]').fill('неверный')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('alert')).toBeVisible()
-  await page.locator('[name=token]').fill(token('viewer'))
+  await page.locator('[name=secret]').fill(token('viewer'))
   await page.keyboard.press('Enter')
   await expect(page.locator('button.space')).toHaveCount(1) // только разрешённое помещение
   await page.getByRole('button', { name: /Технический склад/ }).click()
@@ -27,7 +27,7 @@ test('вход по токену: наблюдатель видит своё п�
 
 test('вход по токену: администратор видит все пространства', async ({ page }) => {
   await page.goto('/')
-  await page.locator('[name=token]').fill(token('admin'))
+  await page.locator('[name=secret]').fill(token('admin'))
   await page.keyboard.press('Enter')
   await expect(page.locator('button.space')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Новое помещение' })).toBeVisible()

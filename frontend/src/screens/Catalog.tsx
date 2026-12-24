@@ -6,6 +6,7 @@ import type { Found, Instance, Placement, Product } from '../lib/types'
 import { Icon } from '../icons'
 import { Dialog, Empty, ErrorNote, Field, Note } from '../ui'
 import { LabelDialog, shrink } from './LabelScan'
+import { LabelSheet } from './LabelSheet'
 import { ObservationForm } from './ObservationForm'
 import { CellSelect, Corrected, placesText, placeText, useDebounced } from './ProductSearch'
 import { Tile } from './Thumb'
@@ -18,7 +19,7 @@ export function Catalog() {
   const [narrowing, setNarrowing] = useState(filters.placed !== '')
   const [offset, setOffset] = useState(0)
   const [productId, setProductId] = useState<string | null>(params.get('product'))
-  const [dialog, setDialog] = useState<'create' | 'csv' | null>(null)
+  const [dialog, setDialog] = useState<'create' | 'csv' | 'labels' | null>(null)
   const [error, setError] = useState<unknown>(null)
   const settled = useDebounced(filters)
   const list = useLoad((s) => api.get<Found>('/search', { space_id: space.id, ...settled, offset, limit: PAGE }, s), [space.id, settled, offset])
@@ -40,10 +41,11 @@ export function Catalog() {
         <div className="page-head">
           <h1>Предметы</h1>
           <details className="menu-pop">
-            <summary>Таблица Excel</summary>
+            <summary>Таблица и метки</summary>
             <div>
-              <button type="button" onClick={async () => { try { download(await api.blob(`/spaces/${space.id}/export.csv`), 'objectmap-catalog.csv') } catch (e) { setError(e) } }}><Icon name="down" />Скачать CSV</button>
-              {can.operate && <button type="button" onClick={() => setDialog('csv')}><Icon name="up" />Загрузить CSV</button>}
+              <button type="button" onClick={async () => { try { download(await api.blob(`/spaces/${space.id}/export.csv`), 'objectmap-catalog.csv') } catch (e) { setError(e) } }}><Icon name="down" />Скачать таблицу</button>
+              {can.operate && <button type="button" onClick={() => setDialog('csv')}><Icon name="up" />Загрузить таблицу</button>}
+              {(list.data?.total ?? 0) > 0 && <button type="button" onClick={() => setDialog('labels')}><Icon name="print" />Напечатать метки</button>}
             </div>
           </details>
           {can.operate && <button type="button" className="primary" onClick={() => setDialog('create')}><Icon name="plus" />Добавить предмет</button>}
@@ -68,7 +70,7 @@ export function Catalog() {
         <ErrorNote error={error ?? list.error} onRetry={reload} />
         {list.data?.total === 0 && (
           <Empty title={filtered ? 'По этим условиям ничего нет' : 'Предметов пока нет'}>
-            {filtered ? <button type="button" onClick={() => set({ q: '', category: '', rack: '', level: '', placed: '' })}>Показать все</button> : <p>Добавьте первый предмет вручную или загрузите готовую таблицу CSV.</p>}
+            {filtered ? <button type="button" onClick={() => set({ q: '', category: '', rack: '', level: '', placed: '' })}>Показать все</button> : <p>Добавьте первый предмет вручную или загрузите готовую таблицу Excel.</p>}
           </Empty>
         )}
         {list.data && list.data.total > 0 && (
@@ -99,6 +101,7 @@ export function Catalog() {
       </div>
       {productId && <Details key={productId} id={productId} onChanged={reload} onClose={() => setProductId(null)} />}
       {dialog === 'create' && <ProductForm onClose={() => setDialog(null)} onSaved={(p) => (setDialog(null), setProductId(p.id), reload(), notify('Предмет добавлен'))} />}
+      {dialog === 'labels' && <LabelSheet filters={settled} onClose={() => setDialog(null)} />}
       {dialog === 'csv' && <CsvDialog onClose={() => setDialog(null)} onDone={(text) => (setDialog(null), reload(), notify(text))} />}
     </div>
   )
@@ -378,14 +381,21 @@ function CsvDialog({ onClose, onDone }: { onClose: () => void; onDone: (text: st
     }
   }
   return (
-    <Dialog title="Загрузка каталога из CSV" onClose={onClose}>
-      <p>Столбцы: <span className="mono">sku; name; category; description; address; quantity; external_id</span>. Обязательны первые два. Количество в ячейке приводится к значению из файла, существующие карточки не переписываются.</p>
-      <input type="file" accept=".csv,text/csv" aria-label="Файл CSV" onChange={async (e) => {
+    <Dialog title="Загрузить таблицу" onClose={onClose}>
+      <p>Подойдёт файл Excel или CSV. В первой строке нужны заголовки: <b>Артикул</b> и <b>Название</b> обязательно, <b>Категория</b>, <b>Описание</b>, <b>Место</b>, <b>Количество</b> и <b>Метка вещи</b> по желанию. Место пишите кодом с наклейки, например <span className="mono">R2/S1/L3/C4</span>.</p>
+      <p className="muted">Сначала программа только проверит файл. Количество станет таким, как в таблице, готовые карточки не переписываются.</p>
+      <input type="file" accept=".xlsx,.csv" aria-label="Файл таблицы" onChange={async (e) => {
         const file = e.target.files?.[0]
         if (!file) return
-        const value = await file.text()
-        setText(value)
-        await send(value, true)
+        setError(null)
+        try {
+          const table = await api.upload<{ text: string }>(`/spaces/${space.id}/table`, file)
+          setText(table.text)
+          await send(table.text, true)
+        } catch (e) {
+          setReport(null)
+          setError(e)
+        }
       }} />
       <ErrorNote error={error} />
       {report && (report.errors.length ? (

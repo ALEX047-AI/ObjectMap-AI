@@ -16,12 +16,13 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError, OperationalError
 from starlette.exceptions import HTTPException
-from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from .application.context import Services
+from .application import phone
+from .application.context import SYSTEM, Services
 from .application.demo_data import seed
 from .config import Settings
 from .domain.errors import Conflict, DomainError, Forbidden, Invalid, NotFound, Unavailable
+from .infrastructure.lan import PhoneAccess
 from .interfaces.api import legacy, v1
 
 log = logging.getLogger("objectmap")
@@ -69,7 +70,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if settings.seed_demo:
             seed(services)
         app.state.services = services
+        if settings.port and settings.auth == "local":
+            with services.scenario(SYSTEM) as ctx:
+                phone.resume(services, ctx, app, settings.port)
         yield
+        services.phone.close()
         services.db.close()
 
     app = FastAPI(title="ObjectMap AI API", version=app_version(), lifespan=lifespan)
@@ -82,13 +87,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 def _install_guard(app: FastAPI, settings: Settings) -> None:
+    hosts = {*settings.allowed_hosts, "testserver"}
+
     @app.middleware("http")
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         request.state.request_id = str(uuid4())
         origin = request.headers.get("origin")
-        client = request.client.host if request.client else ""
         response: Response
-        if settings.auth == "local" and client not in ("127.0.0.1", "::1", "testclient"):
+        near: PhoneAccess = request.app.state.services.phone
+        name = urlsplit(f"//{request.headers.get('host', '')}").hostname
+        if name not in hosts and not (near.active and name == near.host):
+            # Проверка Host защищает локальный сервер от подмены DNS.
+            response = _error(request, 400, "HOST_UNKNOWN", "Сервер не открывается по этому адресу")
+        elif settings.auth == "local" and not v1.is_local(request) and not near.active:
             response = _error(request, 403, "LOCAL_ONLY", "Локальный режим доступен только с этого компьютера")
         elif request.method not in ("GET", "HEAD", "OPTIONS") and origin and urlsplit(origin).netloc != request.headers.get("host"):
             # В локальном режиме входа нет, поэтому чужая страница в браузере не должна менять данные.
@@ -100,9 +111,6 @@ def _install_guard(app: FastAPI, settings: Settings) -> None:
             if not (name == "Content-Security-Policy" and request.url.path in ("/docs", "/redoc")):
                 response.headers.setdefault(name, value)
         return response
-
-    # Проверка Host защищает локальный сервер от подмены DNS.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=[*settings.allowed_hosts, "testserver"])
 
 
 def _install_errors(app: FastAPI) -> None:

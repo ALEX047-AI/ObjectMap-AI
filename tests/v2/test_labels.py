@@ -279,5 +279,5 @@ def test_upgrade_from_dev1_schema_keeps_data(tmp_path):
     db.migrate()
     with db.engine.connect() as connection:
         assert connection.execute(text("SELECT note, decoded FROM observation")).one() == ("x", None)
-    assert db.ping() == "0003_photos"
+    assert db.ping() == "0004_phone"
     db.close()

@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "ObjectMap AI API",
-  "version": "2.0.0.dev3"
+  "version": "2.1.0b1"
  },
  "paths": {
   "/api/v1/health": {
@@ -113,6 +113,254 @@
          "additionalProperties": true,
          "type": "object",
          "title": "Response Profiles Api V1 Profiles Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone": {
+   "get": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone State",
+    "operationId": "phone_state_api_v1_phone_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Phone State Api V1 Phone Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/enable": {
+   "post": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Enable",
+    "operationId": "phone_enable_api_v1_phone_enable_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhoneEnable"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Phone Enable Api V1 Phone Enable Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/disable": {
+   "post": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Disable",
+    "operationId": "phone_disable_api_v1_phone_disable_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Phone Disable Api V1 Phone Disable Post"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/invitations": {
+   "post": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Invite",
+    "operationId": "phone_invite_api_v1_phone_invitations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhoneInvite"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Phone Invite Api V1 Phone Invitations Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/qr/{code}": {
+   "get": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Qr",
+    "description": "QR с адресом и кодом подключения. Рисуется на этом компьютере.",
+    "operationId": "phone_qr_api_v1_phone_qr__code__get",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Z2-9]{8}$",
+       "title": "Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/claim": {
+   "post": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Claim",
+    "description": "Обменять одноразовый код на постоянный токен устройства. Единственный запрос телефона без токена.",
+    "operationId": "phone_claim_api_v1_phone_claim_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PhoneClaim"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Phone Claim Api V1 Phone Claim Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/phone/devices/{device_id}": {
+   "delete": {
+    "tags": [
+     "Телефон"
+    ],
+    "summary": "Phone Forget",
+    "operationId": "phone_forget_api_v1_phone_devices__device_id__delete",
+    "parameters": [
+     {
+      "name": "device_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Device Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -3224,6 +3472,78 @@
     }
    }
   },
+  "/api/v1/spaces/{space_id}/table": {
+   "post": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Read Table",
+    "description": "Прочитать XLSX или CSV в текст для импорта. Ничего не записывает.",
+    "operationId": "read_table_api_v1_spaces__space_id__table_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_read_table_api_v1_spaces__space_id__table_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Read Table Api V1 Spaces  Space Id  Table Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/backup": {
+   "get": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Download Backup",
+    "description": "Копия всей базы и изображений одним архивом. Возвращает её команда objectmap restore.",
+    "operationId": "download_backup_api_v1_backup_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
   "/api/v1/spaces/{space_id}/import.csv": {
    "post": {
     "tags": [
@@ -3526,6 +3846,21 @@
      "relation_id"
     ],
     "title": "BlockCreate"
+   },
+   "Body_read_table_api_v1_spaces__space_id__table_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_read_table_api_v1_spaces__space_id__table_post"
    },
    "Body_recognise_api_v1_spaces__space_id__recognise_post": {
     "properties": {
@@ -4349,6 +4684,64 @@
     "additionalProperties": false,
     "type": "object",
     "title": "PathProposal"
+   },
+   "PhoneClaim": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 4,
+      "title": "Code"
+     },
+     "device": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Device",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "PhoneClaim"
+   },
+   "PhoneEnable": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PhoneEnable"
+   },
+   "PhoneInvite": {
+    "properties": {
+     "role": {
+      "type": "string",
+      "enum": [
+       "viewer",
+       "operator",
+       "admin"
+      ],
+      "title": "Role",
+      "default": "operator"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PhoneInvite"
    },
    "PickingPlan": {
     "properties": {

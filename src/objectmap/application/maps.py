@@ -57,7 +57,7 @@ def create_space(ctx: Ctx, name: str, profile: str = "warehouse", description: s
 
 def list_spaces(ctx: Ctx) -> list[dict[str, Any]]:
     query = select(Space).order_by(Space.is_demo.desc(), Space.created_at, Space.id)
-    if not ctx.actor.is_admin:
+    if not ctx.actor.is_admin and not ctx.actor.everywhere_role:
         query = query.where(Space.id.in_(ctx.actor.roles))
     return [space_view(ctx, space) for space in ctx.session.scalars(query)]
 

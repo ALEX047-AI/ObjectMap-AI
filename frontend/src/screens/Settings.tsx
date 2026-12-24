@@ -62,13 +62,19 @@ export function Settings() {
         <section className="box">
           <h2>Данные</h2>
           <button type="button" onClick={() => attempt(async () => download(await api.blob(`/spaces/${space.id}/export`), 'objectmap-space.json'))}>Скачать всё одним файлом</button>
-          <p className="muted">Карты, каталог, наблюдения и история. Изображения переносит команда objectmap backup.</p>
+          <p className="muted">Одно помещение: план, каталог, наблюдения и история, без изображений.</p>
+          {health.data?.auth === 'local' && (
+            <>
+              <button type="button" onClick={() => attempt(async () => (download(await api.blob('/backup'), 'objectmap-copy.zip'), notify('Копия сохранена')))}>Скачать копию всех помещений</button>
+              <p className="muted">Вся база вместе с фотографиями. Каждый день программа сама сохраняет такую копию в папку backups рядом с базой и хранит семь последних.</p>
+            </>
+          )}
           <h3>Целостность</h3>
           {integrity.data && (integrity.data.ok
             ? <Note kind="ok">Размещения совпадают с журналом. Событий: {integrity.data.events}, размещений: {integrity.data.open_placements}.</Note>
             : <Note kind="warning">Найдены расхождения: {integrity.data.problems.join(', ')}</Note>)}
           <ErrorNote error={integrity.error} onRetry={integrity.reload} />
-          {health.data && <p className="muted">Версия {health.data.version}. {health.data.auth === 'local' ? 'Локальный режим без входа' : 'Вход по токену'}.</p>}
+          {health.data && <p className="muted">Версия {health.data.version}. {health.data.auth === 'local' ? 'Работает на этом компьютере' : 'Вы подключены по сети'}.</p>}
         </section>
       </div>
       <details className="box" open>

@@ -39,6 +39,28 @@ EXPORT_FORMAT = "objectmap-space"
 EXPORT_VERSION = 1
 # Таблицы, которых нет в экспорте 2.0.0.dev1: такой файл по-прежнему загружается.
 OPTIONAL = frozenset({"barcodes"})
+HEADERS = {
+    "sku": "Артикул",
+    "name": "Название",
+    "category": "Категория",
+    "description": "Описание",
+    "address": "Место",
+    "quantity": "Количество",
+    "external_id": "Метка вещи",
+}
+# Заголовки, которые люди пишут сами. Английские имена столбцов тоже принимаются.
+SYNONYMS = {
+    **{title.casefold(): key for key, title in HEADERS.items()},
+    "наименование": "name",
+    "товар": "name",
+    "предмет": "name",
+    "код": "sku",
+    "адрес": "address",
+    "ячейка": "address",
+    "кол-во": "quantity",
+    "остаток": "quantity",
+    "инвентарный номер": "external_id",
+}
 CSV_COLUMNS = ("sku", "name", "category", "description", "address", "quantity", "external_id")
 
 # Порядок важен при импорте: сначала таблицы, на которые ссылаются остальные.
@@ -191,7 +213,7 @@ def export_csv(ctx: Ctx, space_id: str) -> str:
     products = list(ctx.session.scalars(select(ProductType).where(ProductType.space_id == space_id).order_by(ProductType.sku_norm)))
     buffer = io.StringIO()
     writer = csv.writer(buffer, delimiter=";", lineterminator="\r\n")
-    writer.writerow(CSV_COLUMNS)
+    writer.writerow([HEADERS[c] for c in CSV_COLUMNS])
     for start in range(0, len(products), 500):
         for item in catalog.product_views(ctx, space_id, products[start : start + 500]):
             base = [item["sku"], item["name"], item["category"], item["description"]]
@@ -213,9 +235,15 @@ def import_csv(ctx: Ctx, space_id: str, text: str, dry_run: bool) -> dict[str, A
     text = text.removeprefix("\ufeff")
     header = text.split("\n", 1)[0]
     reader = csv.DictReader(io.StringIO(text), delimiter=";" if ";" in header else ",")
-    missing = {"sku", "name"} - set(reader.fieldnames or [])
+    names = [(name or "").strip().casefold() for name in reader.fieldnames or []]
+    reader.fieldnames = [SYNONYMS.get(name, name) for name in names]
+    if len(set(filter(None, reader.fieldnames))) < len(list(filter(None, reader.fieldnames))):
+        raise Invalid("CSV_COLUMNS", "Два столбца означают одно и то же. Оставьте один")
+    missing = {"sku", "name"} - set(reader.fieldnames)
     if missing:
-        raise Invalid("CSV_COLUMNS", f"Нет обязательных столбцов: {', '.join(sorted(missing))}", {"expected": list(CSV_COLUMNS)})
+        raise Invalid(
+            "CSV_COLUMNS", f"Нет обязательных столбцов: {', '.join(HEADERS[m] for m in sorted(missing))}", {"expected": list(CSV_COLUMNS)}
+        )
     cells: dict[str, list[str]] = {}
     for cell_id, address in active_addresses(ctx, space_id).items():
         cells.setdefault(str(address).casefold(), []).append(cell_id)

@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
 // Настоящий сервер на отдельной временной базе; интерфейс берётся собранный (npm run build).
 const python = process.env.OBJECTMAP_PYTHON ?? 'python'
@@ -17,6 +17,8 @@ export default defineConfig({
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'tablet', use: { viewport: { width: 768, height: 1024 } }, testMatch: ['navigator.spec.ts', 'layout.spec.ts'] },
     { name: 'phone', use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, testMatch: ['simple.spec.ts', 'layout.spec.ts'] },
+    // Движок Safari. Это не сам iPhone: приложение на симуляторе проверяет ios/ в GitHub Actions
+    { name: 'safari', use: { ...devices['iPhone 15'], launchOptions: {} }, testMatch: ['simple.spec.ts', 'layout.spec.ts', 'phone.spec.ts'] },
   ],
   webServer: (['local', 'token'] as const).map((mode, i) => ({
     command: `${python} e2e/server.py ${port + i} ${mode}`,

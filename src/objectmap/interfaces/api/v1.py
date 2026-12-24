@@ -2,16 +2,20 @@
 
 from __future__ import annotations
 
+import shutil
+import tempfile
 from collections.abc import Iterator
 from datetime import datetime
+from pathlib import Path as FilePath
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Query, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, Path, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import AwareDatetime
 from sqlalchemy import select
+from starlette.background import BackgroundTask
 
-from ...application import ask, catalog, guide, labels, maps, memory, recognition, tour, transfer
+from ...application import ask, catalog, guide, labels, maps, memory, phone, recognition, tour, transfer
 from ...application.access import authenticate
 from ...application.capabilities import capability_list
 from ...application.context import Actor, Ctx, Services
@@ -19,20 +23,31 @@ from ...application.profiles import PROFILES
 from ...domain.addressing import rack_template, resolve_address
 from ...domain.errors import DomainError, NotFound
 from ...domain.quickplan import Room
+from ...infrastructure.backup import write_backup
 from ...infrastructure.db import AuditRecord, MediaAsset, new_id
+from ...infrastructure.tables import MAX_FILE, table_text
 from . import schemas as s
 
 LOCAL_ACTOR = Actor("local", is_admin=True)
+PAIRING = Actor("phone", is_admin=True)
 
 
 class Unauthorized(DomainError):
     pass
 
 
+def is_local(request: Request) -> bool:
+    """Запрос пришёл с этого же компьютера и на его внутренний адрес, а не на адрес для телефона."""
+    near = request.app.state.services.phone
+    if near.active and tuple(request.scope.get("server") or ()) == (near.host, near.port):
+        return False
+    return request.client is not None and request.client.host in ("127.0.0.1", "::1", "testclient")
+
+
 def get_ctx(request: Request) -> Iterator[Ctx]:
     services: Services = request.app.state.services
     actor: Actor | None = LOCAL_ACTOR
-    if services.settings.auth == "token":
+    if services.settings.auth == "token" or not is_local(request):
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
         with services.scenario(LOCAL_ACTOR) as ctx:
             actor = authenticate(ctx, token) if scheme.lower() == "bearer" and token else None
@@ -52,7 +67,8 @@ router = APIRouter(prefix="/api/v1")
 
 @router.get("/health", tags=["Система"])
 def health(request: Request) -> dict[str, Any]:
-    return {"status": "ok", "version": request.app.version, "auth": request.app.state.services.settings.auth}
+    auth = request.app.state.services.settings.auth
+    return {"status": "ok", "version": request.app.version, "auth": "code" if auth == "local" and not is_local(request) else auth}
 
 
 @router.get("/ready", tags=["Система"])
@@ -73,6 +89,48 @@ def capabilities(request: Request) -> dict[str, Any]:
 @router.get("/profiles", tags=["Система"])
 def profiles() -> dict[str, Any]:
     return PROFILES
+
+
+# ---------- телефон ----------
+
+
+@router.get("/phone", tags=["Телефон"])
+def phone_state(ctx: C) -> dict[str, Any]:
+    return phone.state(ctx)
+
+
+@router.post("/phone/enable", tags=["Телефон"])
+def phone_enable(ctx: C, request: Request, body: s.PhoneEnable) -> dict[str, Any]:
+    port = ctx.services.settings.port or (request.scope.get("server") or ("", 8000))[1] or 8000
+    return phone.enable(ctx, request.app, port, body.address)
+
+
+@router.post("/phone/disable", tags=["Телефон"])
+def phone_disable(ctx: C) -> dict[str, Any]:
+    return phone.disable(ctx)
+
+
+@router.post("/phone/invitations", status_code=201, tags=["Телефон"])
+def phone_invite(ctx: C, body: s.PhoneInvite) -> dict[str, Any]:
+    return phone.invite(ctx, body.role)
+
+
+@router.get("/phone/qr/{code}", tags=["Телефон"], response_class=Response)
+def phone_qr(ctx: C, code: Annotated[str, Path(pattern="^[A-Z2-9]{8}$")]) -> Response:
+    """QR с адресом и кодом подключения. Рисуется на этом компьютере."""
+    return Response(phone.picture(ctx, code), media_type="image/png")
+
+
+@router.post("/phone/claim", status_code=201, tags=["Телефон"])
+def phone_claim(request: Request, body: s.PhoneClaim) -> dict[str, Any]:
+    """Обменять одноразовый код на постоянный токен устройства. Единственный запрос телефона без токена."""
+    with request.app.state.services.scenario(PAIRING) as ctx:
+        return phone.claim(ctx, body.code, body.device)
+
+
+@router.delete("/phone/devices/{device_id}", status_code=204, tags=["Телефон"])
+def phone_forget(ctx: C, device_id: str) -> None:
+    phone.forget(ctx, device_id)
 
 
 # ---------- пространства ----------
@@ -474,6 +532,24 @@ def export_csv(ctx: C, space_id: str) -> Response:
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="objectmap-catalog.csv"'},
     )
+
+
+@router.post("/spaces/{space_id}/table", tags=["Перенос данных"])
+def read_table(ctx: C, space_id: str, file: UploadFile) -> dict[str, str]:
+    """Прочитать XLSX или CSV в текст для импорта. Ничего не записывает."""
+    ctx.space(space_id, "operator")
+    return {"text": table_text(file.file.read(MAX_FILE + 1))}
+
+
+@router.get("/backup", tags=["Перенос данных"], response_class=FileResponse)
+def download_backup(ctx: C) -> FileResponse:
+    """Копия всей базы и изображений одним архивом. Возвращает её команда objectmap restore."""
+    ctx.require_admin()
+    folder = tempfile.mkdtemp(prefix="objectmap-backup-")
+    target = FilePath(folder) / f"objectmap-{ctx.clock():%Y-%m-%d}.zip"
+    write_backup(ctx.services.settings, target)
+    ctx.audit("backup.download")
+    return FileResponse(target, media_type="application/zip", filename=target.name, background=BackgroundTask(shutil.rmtree, folder, True))
 
 
 @router.post("/spaces/{space_id}/import.csv", tags=["Перенос данных"])

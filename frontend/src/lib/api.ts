@@ -13,13 +13,18 @@ export class ApiError extends Error {
 }
 
 const TOKEN_KEY = 'objectmap.token'
+/** Токен, введённый руками, живёт до закрытия вкладки. Подключённый по коду телефон помнит свой токен, пока его не отключат. */
 export const session = {
   get token() {
-    return sessionStorage.getItem(TOKEN_KEY)
+    return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY)
   },
-  set token(value: string | null) {
-    if (value) sessionStorage.setItem(TOKEN_KEY, value)
-    else sessionStorage.removeItem(TOKEN_KEY)
+  open(token: string, keep = false) {
+    session.close()
+    ;(keep ? localStorage : sessionStorage).setItem(TOKEN_KEY, token)
+  },
+  close() {
+    sessionStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(TOKEN_KEY)
   },
 }
 
@@ -56,6 +61,13 @@ export const api = {
   },
   post: <T>(path: string, body: unknown = {}, signal?: AbortSignal) => json<T>(send('POST', path, body, signal)),
   patch: <T>(path: string, body: unknown) => json<T>(send('PATCH', path, body)),
+  /** Обмен кода с экрана компьютера на постоянный токен этого телефона. */
+  pair: async (code: string) => {
+    session.close()
+    const { token, name } = await json<{ token: string; name: string }>(send('POST', '/phone/claim', { code, device: deviceName() }))
+    session.open(token, true)
+    return name
+  },
   put: <T>(path: string, body: unknown) => json<T>(send('PUT', path, body)),
   delete: (path: string) => json<void>(send('DELETE', path)),
   upload: <T>(path: string, file: File, signal?: AbortSignal) => {
@@ -67,6 +79,14 @@ export const api = {
 }
 
 export const errorText = (error: unknown) => (error instanceof Error ? error.message : 'Неизвестная ошибка')
+
+export function deviceName(agent = navigator.userAgent, touch = navigator.maxTouchPoints): string {
+  if (/iPhone/.test(agent)) return 'iPhone'
+  // iPad по умолчанию представляется компьютером Mac, но у Mac нет сенсорного экрана
+  if (/iPad/.test(agent) || (/Macintosh/.test(agent) && touch > 1)) return 'iPad'
+  if (/Android/.test(agent)) return /Mobile/.test(agent) ? 'Телефон Android' : 'Планшет Android'
+  return 'Другое устройство'
+}
 
 /** Загрузка с отменой: ответ на устаревший запрос никогда не заменит более новый. */
 export function useLoad<T>(load: (signal: AbortSignal) => Promise<T>, deps: unknown[]) {

@@ -1,0 +1,402 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A0B000000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0B000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = A0B000000000000000000002;
+			remoteInfo = ObjectMap;
+		};
+		A0B000000000000000000004 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0B000000000000000000002 /* ObjectMap */;
+			targetProxy = A0B000000000000000000003;
+		};
+		A0B000000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A0B000000000000000000001;
+			proxyType = 1;
+			remoteGlobalIDString = A0B000000000000000000002;
+			remoteInfo = ObjectMap;
+		};
+		A0B000000000000000000006 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A0B000000000000000000002 /* ObjectMap */;
+			targetProxy = A0B000000000000000000005;
+		};
+		A0B000000000000000000007 /* ObjectMap.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = ObjectMap.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A0B000000000000000000008 /* ObjectMap */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ObjectMap;
+			sourceTree = "<group>";
+		};
+		A0B000000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B00000000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B00000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B00000000000000000000C /* ObjectMapTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ObjectMapTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A0B00000000000000000000D /* ObjectMapTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ObjectMapTests;
+			sourceTree = "<group>";
+		};
+		A0B00000000000000000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B00000000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B000000000000000000010 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B000000000000000000011 /* ObjectMapUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ObjectMapUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		A0B000000000000000000012 /* ObjectMapUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ObjectMapUITests;
+			sourceTree = "<group>";
+		};
+		A0B000000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B000000000000000000014 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B000000000000000000015 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0B000000000000000000016 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		A0B000000000000000000017 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A0B000000000000000000007,
+				A0B00000000000000000000C,
+				A0B000000000000000000011,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A0B000000000000000000018 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				A0B000000000000000000016,
+				A0B000000000000000000008,
+				A0B00000000000000000000D,
+				A0B000000000000000000012,
+				A0B000000000000000000017,
+			);
+			sourceTree = "<group>";
+		};
+		A0B000000000000000000019 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 2.2.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A0B00000000000000000001A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 2.2.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A0B00000000000000000001B /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0B000000000000000000019,
+				A0B00000000000000000001A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0B00000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ObjectMap;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Чтобы снять код с экрана компьютера и найти предмет по фотографии";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Чтобы связаться с компьютером, на котором работает ObjectMap";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Чтобы найти предмет по готовой фотографии";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A0B00000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ObjectMap;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Чтобы снять код с экрана компьютера и найти предмет по фотографии";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Чтобы связаться с компьютером, на котором работает ObjectMap";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Чтобы найти предмет по готовой фотографии";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		A0B00000000000000000001E /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0B00000000000000000001C,
+				A0B00000000000000000001D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0B000000000000000000002 /* ObjectMap */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0B00000000000000000001E;
+			buildPhases = (
+				A0B000000000000000000009,
+				A0B00000000000000000000A,
+				A0B00000000000000000000B,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A0B000000000000000000008,
+			);
+			name = ObjectMap;
+			productName = ObjectMap;
+			productReference = A0B000000000000000000007;
+			productType = "com.apple.product-type.application";
+		};
+		A0B00000000000000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ObjectMap.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ObjectMap";
+			};
+			name = Debug;
+		};
+		A0B000000000000000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ObjectMap.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ObjectMap";
+			};
+			name = Release;
+		};
+		A0B000000000000000000021 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0B00000000000000000001F,
+				A0B000000000000000000020,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0B000000000000000000022 /* ObjectMapTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0B000000000000000000021;
+			buildPhases = (
+				A0B00000000000000000000E,
+				A0B00000000000000000000F,
+				A0B000000000000000000010,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A0B000000000000000000004,
+			);
+			fileSystemSynchronizedGroups = (
+				A0B00000000000000000000D,
+			);
+			name = ObjectMapTests;
+			productName = ObjectMapTests;
+			productReference = A0B00000000000000000000C;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A0B000000000000000000023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = ObjectMap;
+			};
+			name = Debug;
+		};
+		A0B000000000000000000024 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = ai.objectmap.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = ObjectMap;
+			};
+			name = Release;
+		};
+		A0B000000000000000000025 /* Configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0B000000000000000000023,
+				A0B000000000000000000024,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A0B000000000000000000026 /* ObjectMapUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0B000000000000000000025;
+			buildPhases = (
+				A0B000000000000000000013,
+				A0B000000000000000000014,
+				A0B000000000000000000015,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A0B000000000000000000006,
+			);
+			fileSystemSynchronizedGroups = (
+				A0B000000000000000000012,
+			);
+			name = ObjectMapUITests;
+			productName = ObjectMapUITests;
+			productReference = A0B000000000000000000011;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A0B000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A0B00000000000000000001B;
+			developmentRegion = ru;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ru,
+				Base,
+			);
+			mainGroup = A0B000000000000000000018;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A0B000000000000000000017;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A0B000000000000000000002,
+				A0B000000000000000000022,
+				A0B000000000000000000026,
+			);
+		};
+	};
+	rootObject = A0B000000000000000000001 /* Project object */;
+}

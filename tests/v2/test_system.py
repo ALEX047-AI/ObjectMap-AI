@@ -243,7 +243,7 @@ def test_error_contract_and_capabilities(client):
     assert invalid.status_code == 422 and invalid.json()["error"]["details"]["fields"][0]["field"] == "name"
     items = {c["id"]: c["status"] for c in client.get("/api/v1/capabilities").json()["items"]}
     assert items["detection"] == items["spatial_agent"] == "not_implemented"
-    assert client.get("/api/v1/ready").json()["schema"] == "0003_photos"
+    assert client.get("/api/v1/ready").json()["schema"] == "0004_phone"
 
 
 def test_openapi_snapshot(client):

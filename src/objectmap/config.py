@@ -17,6 +17,8 @@ class Settings:
     max_upload_bytes: int = 15 * 1024 * 1024
     max_image_pixels: int = 40_000_000
     seed_demo: bool = True
+    # Порт запущенного сервера: телефон подключается к нему же. None, если сервер запущен не командой objectmap.
+    port: int | None = None
     studio_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent / "studio")
 
     def __post_init__(self) -> None:

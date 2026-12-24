@@ -346,6 +346,17 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     disabled: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    # Роль во всех помещениях. Заполнена у телефонов, подключённых по коду: помещения они видят те же, что и компьютер.
+    everywhere_role: Mapped[str | None] = mapped_column(String(12))
+    last_seen_at: Mapped[datetime | None]
+
+
+class AppSetting(Base):
+    """Настройки самой программы, а не помещения."""
+
+    __tablename__ = "app_setting"
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[str] = mapped_column(String(300))
 
 
 class Membership(Base):

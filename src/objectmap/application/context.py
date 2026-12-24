@@ -17,6 +17,7 @@ from ..domain.errors import Forbidden, NotFound
 from ..domain.recognition import PhotoMatcher, Reference
 from ..infrastructure.db import AuditRecord, Database, Space, utcnow
 from ..infrastructure.labels import load_decoder
+from ..infrastructure.lan import PhoneAccess
 from ..infrastructure.media import MediaStore
 from ..infrastructure.vision import load_matcher
 
@@ -29,9 +30,10 @@ class Actor:
     name: str
     is_admin: bool = False
     roles: dict[str, str] = field(default_factory=dict)
+    everywhere_role: str | None = None
 
     def role_in(self, space_id: str) -> str | None:
-        return "admin" if self.is_admin else self.roles.get(space_id)
+        return "admin" if self.is_admin else self.roles.get(space_id, self.everywhere_role)
 
 
 SYSTEM = Actor("system", is_admin=True)
@@ -46,6 +48,7 @@ class Services:
         self.media = MediaStore(settings.media_dir, settings.max_upload_bytes, settings.max_image_pixels)
         self.labels = load_decoder()
         self.matcher: PhotoMatcher = load_matcher()
+        self.phone = PhoneAccess()
         self._references: dict[str, Reference] = {}
         # Опубликованные версии карты неизменяемы, поэтому их графы и сети безопасно кешировать.
         self._cache: dict[Any, Any] = {}

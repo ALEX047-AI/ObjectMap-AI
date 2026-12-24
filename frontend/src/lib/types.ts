@@ -355,6 +355,14 @@ export interface ChangeEvent {
   recorded_at: string
 }
 
+export interface PhoneState {
+  active: boolean
+  url: string
+  addresses: string[]
+  moved: boolean
+  devices: { id: string; name: string; role: 'viewer' | 'operator' | 'admin'; created_at: string; last_seen_at: string | null }[]
+}
+
 export interface Capability {
   id: string
   title: string

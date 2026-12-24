@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AppContext, type AppState, type Screen } from './app-context'
 import { api, session, useLoad } from './lib/api'
 import type { MapDocument, Profile, Space } from './lib/types'
 import { Analytics } from './screens/Analytics'
 import { Catalog } from './screens/Catalog'
+import { hasLinkedCode, Login } from './screens/Login'
 import { Memory } from './screens/Memory'
 import { Navigator } from './screens/Navigator'
+import { HomeScreenDialog, PhoneDialog } from './screens/Phone'
 import { Settings } from './screens/Settings'
 import { Spaces } from './screens/Spaces'
 import { Studio } from './screens/Studio'
 import { Icon, type IconName } from './icons'
-import { Dialog, ErrorNote, Field, Segmented } from './ui'
+import { Dialog, ErrorNote, Segmented } from './ui'
 
 const SCREENS: [Screen, string, IconName][] = [
   ['navigator', 'Найти', 'search'],
@@ -49,41 +51,14 @@ function useTheme() {
 
 export function App() {
   const [theme, toggleTheme] = useTheme()
-  const [locked, setLocked] = useState(false)
+  const [locked, setLocked] = useState(hasLinkedCode)
   useEffect(() => {
-    const lock = () => setLocked(true)
+    const lock = () => (session.close(), setLocked(true))
     window.addEventListener('objectmap:unauthorized', lock)
     return () => window.removeEventListener('objectmap:unauthorized', lock)
   }, [])
   if (locked) return <Login onDone={() => setLocked(false)} />
   return <Workspace theme={theme} toggleTheme={toggleTheme} />
-}
-
-function Login({ onDone }: { onDone: () => void }) {
-  const [error, setError] = useState<unknown>(null)
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    session.token = String(new FormData(event.currentTarget).get('token')).trim()
-    try {
-      await api.get('/me')
-      onDone()
-    } catch (e) {
-      session.token = null
-      setError(e)
-    }
-  }
-  return (
-    <main className="login">
-      <form onSubmit={submit}>
-        <h1>ObjectMap</h1>
-        <Field label="Токен доступа" hint="Токен выдаёт администратор командой objectmap user-add">
-          <input name="token" type="password" autoComplete="off" required autoFocus />
-        </Field>
-        <ErrorNote error={error} />
-        <button className="primary">Войти</button>
-      </form>
-    </main>
-  )
 }
 
 function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
@@ -92,6 +67,9 @@ function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => v
   const profiles = useLoad((s) => api.get<Record<string, Profile>>('/profiles', {}, s), [])
   const [message, setMessage] = useState('')
   const [more, setMore] = useState(false)
+  const [extra, setExtra] = useState<'phone' | 'home' | null>(null)
+  const health = useLoad((s) => api.get<{ auth: string }>('/health', {}, s), [])
+  const hosting = health.data?.auth === 'local'
   const kiosk = params.get('kiosk') === '1'
 
   const space = spaces.data?.items.find((s) => s.id === spaceId)
@@ -168,6 +146,7 @@ function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => v
             {state && <button type="button" className="only-phone" aria-haspopup="dialog" onClick={() => setMore(true)}><Icon name="more" />Ещё</button>}
             <span className="spacer" />
             {state && MINOR.map((s) => tab(s, 'minor only-desk'))}
+            {hosting && <button type="button" className={`minor${state ? ' only-desk' : ''}`} aria-haspopup="dialog" onClick={() => setExtra('phone')}><Icon name="phone" />Телефон</button>}
             <button type="button" className="minor only-desk" onClick={toggleTheme} aria-label={themeTitle}><Icon name={dark ? 'sun' : 'moon'} />{dark ? 'Светлая' : 'Тёмная'}</button>
           </nav>
         )}
@@ -198,11 +177,16 @@ function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => v
             <div className="menu">
               {MINOR.map((s) => tab(s))}
               <button type="button" onClick={() => (setMore(false), (location.hash = '/'))}><Icon name="home" />Все помещения</button>
+              {hosting
+                ? <button type="button" onClick={() => (setMore(false), setExtra('phone'))}><Icon name="phone" />Телефон</button>
+                : <button type="button" onClick={() => (setMore(false), setExtra('home'))}><Icon name="plus" />Значок на экран «Домой»</button>}
               <button type="button" onClick={toggleTheme}><Icon name={dark ? 'sun' : 'moon'} />{themeTitle}</button>
               <button type="button" onClick={() => (setMore(false), go('navigator', { kiosk: '1' }))}><Icon name="screen" />Экран у входа</button>
             </div>
           </Dialog>
         )}
+        {extra === 'phone' && <PhoneDialog onClose={() => setExtra(null)} />}
+        {extra === 'home' && <HomeScreenDialog onClose={() => setExtra(null)} />}
         <div className="toast" role="status" hidden={!message}>{message}</div>
       </div>
     </AppContext>

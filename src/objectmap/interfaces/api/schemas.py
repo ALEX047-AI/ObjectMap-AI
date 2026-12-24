@@ -18,6 +18,19 @@ class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
+class PhoneEnable(Input):
+    address: str | None = Field(None, max_length=40)
+
+
+class PhoneInvite(Input):
+    role: Literal["viewer", "operator", "admin"] = "operator"
+
+
+class PhoneClaim(Input):
+    code: str = Field(min_length=4, max_length=40)
+    device: str = Field("", max_length=200)
+
+
 class SpaceCreate(Input):
     name: Name
     profile: str = "warehouse"

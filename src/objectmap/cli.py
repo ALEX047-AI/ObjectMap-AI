@@ -15,12 +15,13 @@ import time
 import webbrowser
 import zipfile
 from contextlib import closing
+from dataclasses import replace
+from datetime import date
 from pathlib import Path, PurePosixPath
 from threading import Thread
 from urllib.request import urlopen
 
 from sqlalchemy import select
-from sqlalchemy.engine import make_url
 
 from .application import access, maps
 from .application.context import SYSTEM, Services
@@ -28,16 +29,10 @@ from .application.demo_data import seed
 from .application.legacy_import import import_legacy
 from .config import Settings
 from .domain.errors import DomainError
-from .infrastructure.db import User, utcnow
+from .infrastructure.backup import daily_backup, sqlite_path, write_backup
+from .infrastructure.db import User
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
-
-
-def _sqlite_path(settings: Settings) -> Path:
-    url = make_url(settings.database_url)
-    if url.get_backend_name() != "sqlite" or not url.database:
-        raise SystemExit("Команда работает с файловой базой SQLite. Для PostgreSQL используйте pg_dump и pg_restore")
-    return Path(url.database)
 
 
 def _services(settings: Settings) -> Services:
@@ -46,34 +41,9 @@ def _services(settings: Settings) -> Services:
     return services
 
 
-def backup(settings: Settings, target: Path) -> None:
-    """Согласованная копия базы и медиа с контрольными суммами. Сервер можно не останавливать."""
-    if target.exists():
-        raise SystemExit(f"Файл уже существует: {target}")
-    with tempfile.TemporaryDirectory() as folder:
-        copy = Path(folder) / "database.sqlite3"
-        with closing(sqlite3.connect(_sqlite_path(settings))) as source, closing(sqlite3.connect(copy)) as destination:
-            source.backup(destination)
-            destination.execute("PRAGMA journal_mode=DELETE")
-        files = {"database.sqlite3": copy}
-        if settings.media_dir.is_dir():
-            files |= {f"media/{p.name}": p for p in sorted(settings.media_dir.iterdir()) if p.is_file() and p.suffix != ".part"}
-        manifest = {
-            "format": "objectmap-backup",
-            "version": 1,
-            "created_at": utcnow().isoformat(),
-            "files": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in files.items()},
-        }
-        with zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED) as archive:
-            archive.writestr("manifest.json", json.dumps(manifest, indent=2))
-            for name, path in files.items():
-                archive.write(path, name)
-    print(f"Резервная копия: {target}, файлов: {len(files)}")
-
-
 def restore(settings: Settings, source: Path) -> None:
     """Восстановление только в пустое место: действующая база никогда не перезаписывается."""
-    database = _sqlite_path(settings)
+    database = sqlite_path(settings)
     if database.exists() or (settings.media_dir.is_dir() and any(settings.media_dir.iterdir())):
         raise SystemExit("База или каталог медиа уже существуют. Укажите новые OBJECTMAP_DATABASE_URL и OBJECTMAP_MEDIA_DIR")
     with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(source) as archive:
@@ -140,6 +110,10 @@ def serve_and_open(settings: Settings, port: int) -> None:
     if not port:
         raise SystemExit("Не нашлось свободного порта. Закройте другие запущенные программы и повторите")
     print(f"ObjectMap работает по адресу http://127.0.0.1:{port}\nЧтобы остановить программу, закройте это окно.", flush=True)
+    try:
+        daily_backup(settings, date.today())
+    except (DomainError, OSError, sqlite3.Error) as exc:
+        print(f"Сделать копию базы сегодня не удалось: {exc}", flush=True)  # работать можно и без неё
     Thread(target=_open_when_ready, args=(port,), daemon=True).start()
     serve(settings, "127.0.0.1", port)
 
@@ -151,7 +125,7 @@ def serve(settings: Settings, host: str, port: int) -> None:
 
     if host not in LOOPBACK and settings.auth != "token":
         raise SystemExit("Сетевой доступ без входа запрещён. Задайте OBJECTMAP_AUTH=token и OBJECTMAP_ALLOWED_HOSTS")
-    uvicorn.run(create_app(settings), host=host, port=port, proxy_headers=False)
+    uvicorn.run(create_app(replace(settings, port=port)), host=host, port=port, proxy_headers=False)
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -206,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0 if all(m["status"] != "failed" for m in report["maps"]) else 1
         elif args.command == "backup":
-            backup(settings, args.file)
+            print(f"Резервная копия: {args.file}, файлов: {write_backup(settings, args.file)}")
         elif args.command == "user-add":
             with services.scenario(SYSTEM) as ctx:
                 _, token = access.create_user(ctx, args.name, args.admin)
