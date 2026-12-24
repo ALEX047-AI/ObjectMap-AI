@@ -40,7 +40,7 @@ export function Catalog() {
       <div className="page">
         <div className="page-head">
           <h1>Предметы</h1>
-          <details className="menu-pop">
+          <details className="menu-pop" onClick={(e) => { if ((e.target as Element).closest('button')) e.currentTarget.open = false }}>
             <summary>Таблица и метки</summary>
             <div>
               <button type="button" onClick={async () => { try { download(await api.blob(`/spaces/${space.id}/export.csv`), 'objectmap-catalog.csv') } catch (e) { setError(e) } }}><Icon name="down" />Скачать таблицу</button>

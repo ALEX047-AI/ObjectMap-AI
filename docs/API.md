@@ -44,6 +44,26 @@ POST /maps/{id}/quick-plan   {expected_revision, …те же поля}      з�
 
 `tour`: `stops` по порядку, `total_distance_m`, `listed_distance_m`, `exact`, `skipped` с причиной.
 
+## Телефон
+
+```
+GET    /phone                        адрес и подключённые телефоны
+POST   /phone/enable, /phone/disable открыть и закрыть адрес в своей сети
+POST   /phone/invitations  {role}    одноразовый код и ссылка http://адрес:порт/#pair=КОД
+POST   /phone/claim  {code, device}  телефон меняет код на свой токен; единственный запрос без входа
+DELETE /phone/devices/{id}           отключить телефон
+```
+
+Всё, кроме `claim`, доступно только с самого компьютера: телефон получает 401 или 403. Роли: `viewer`, `operator`, `admin` (менять план), во всех помещениях сразу. Код стоит после `#`, поэтому не попадает в журналы сервера.
+
+## Таблицы и копии
+
+```
+POST /spaces/{id}/table         файл XLSX или CSV → текст для import.csv; ничего не записывает
+POST /spaces/{id}/import.csv    {text, dry_run}: сначала просмотр, затем запись
+GET  /backup                    архив базы и изображений, только с компьютера
+```
+
 ## Карта
 
 ```

@@ -24,7 +24,9 @@ jobs:
         working-directory: frontend
       - run: pip install ".[scan,vision]"
       - name: Сервер на этом Mac
-        run: echo "TEST_RUNNER_OBJECTMAP_PHONE=$(python ios/test_server.py)" | tee -a "$GITHUB_ENV"
+        run: |
+          address=$(python ios/test_server.py)
+          echo "TEST_RUNNER_OBJECTMAP_PHONE=$address" | tee -a "$GITHUB_ENV"
       - name: Выбрать iPhone
         run: |
           xcodebuild -version
@@ -35,7 +37,7 @@ jobs:
           xcrun simctl list devices booted
       - name: Проверка приложения в симуляторе
         working-directory: ios
-        run: set -o pipefail; xcodebuild test -project ObjectMap.xcodeproj -scheme ObjectMap -destination "id=$PHONE" -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | grep -vE "^\s+(cd|export|/Applications|builtin)" | tail -150
+        run: set -o pipefail; xcodebuild test -project ObjectMap.xcodeproj -scheme ObjectMap -destination "id=$PHONE" -resultBundlePath result.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | grep -vE "^\s+(cd|export|/Applications|builtin)" | tee test.log | tail -150; ! grep -q 'Test skipped' test.log
       - name: Снимки экрана
         if: always()
         working-directory: ios

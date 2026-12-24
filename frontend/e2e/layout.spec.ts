@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { freshSpace, watchErrors } from './helpers'
+import { freshSpace, search, watchErrors } from './helpers'
 
 const SCREENS = ['navigator', 'studio', 'catalog', 'memory', 'analytics', 'settings']
 
@@ -17,7 +17,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(page.getByTestId('dirty')).toBeVisible()
       }
       if (screen === 'navigator') {
-        await page.getByLabel('Поиск предмета').fill('P-014')
+        await search(page, 'P-014')
         await page.getByRole('button', { name: /P-014/ }).click()
         await expect(page.getByTestId('distance')).toBeVisible()
       }

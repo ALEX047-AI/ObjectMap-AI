@@ -1,6 +1,7 @@
 """Телефон рядом: доступ открывает компьютер, телефон входит по одноразовому коду."""
 
 import json
+import time
 from contextlib import contextmanager
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -165,3 +166,12 @@ def test_no_network_and_unknown_address(client, home, monkeypatch):
 def test_only_private_addresses_are_offered():
     assert all(lan._is_home(a) for a in ("192.168.1.5", "10.0.0.7", "172.20.1.1"))
     assert not any(lan._is_home(a) for a in ("8.8.8.8", "127.0.0.1", "169.254.3.4"))
+
+
+def test_slow_name_lookup_does_not_hold_the_screen(monkeypatch):
+    monkeypatch.setattr(lan.socket, "gethostbyname_ex", lambda _: time.sleep(5))
+    monkeypatch.setattr(lan, "_named", lan._NamedAddresses())
+    started = time.monotonic()
+    lan.private_addresses()
+    lan.private_addresses()
+    assert time.monotonic() - started < 2

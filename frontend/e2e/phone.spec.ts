@@ -1,5 +1,5 @@
 import { devices, expect, test, type Browser, type Page } from '@playwright/test'
-import { watchErrors } from './helpers'
+import { search, watchErrors } from './helpers'
 
 // Настоящее второе соединение: телефон открывает адрес этого компьютера в сети, а не localhost.
 test.describe.configure({ mode: 'serial' })
@@ -38,9 +38,7 @@ test('телефон: вход по ссылке из QR, поиск, путь, 
   await expect(dialog.getByText(`Подключён: ${name}.`)).toBeVisible()
 
   await phone.getByRole('button', { name: /Технический склад/ }).click()
-  const answered = phone.waitForResponse(/\/ask\?/) // до ответа список ещё сменится
-  await phone.getByLabel('Поиск предмета').fill('красная краска')
-  await answered
+  await search(phone, 'красная краска')
   await phone.getByRole('button', { name: /P-014/ }).click()
   await expect(phone.getByTestId('distance')).toHaveText('8 м')
   await expect(phone.getByRole('button', { name: 'Предмет лежит не там' })).toBeVisible()

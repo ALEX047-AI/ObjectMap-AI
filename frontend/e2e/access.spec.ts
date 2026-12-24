@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { search } from './helpers'
 import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -15,7 +16,7 @@ test('вход по токену: наблюдатель видит своё п�
   await page.keyboard.press('Enter')
   await expect(page.locator('button.space')).toHaveCount(1) // только разрешённое помещение
   await page.getByRole('button', { name: /Технический склад/ }).click()
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await expect(page.getByTestId('distance')).toHaveText('8 м')
   await expect(page.getByRole('button', { name: 'Предмет лежит не там' })).toHaveCount(0)

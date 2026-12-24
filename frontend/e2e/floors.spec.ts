@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { clickAt, freshSpace, type Entity, watchErrors } from './helpers'
+import { clickAt, type Entity, freshSpace, search, watchErrors } from './helpers'
 
 test('маршрут на другой этаж: лестница, переключение этажей, обновление страницы', async ({ page, request }) => {
   const errors = watchErrors(page)
@@ -8,7 +8,7 @@ test('маршрут на другой этаж: лестница, перекл�
   const route = page.getByRole('region', { name: 'Маршрут' })
   const line = page.getByTestId('route')
 
-  await page.getByLabel('Поиск предмета').fill('B-101')
+  await search(page, 'B-101')
   await page.getByRole('button', { name: /B-101/ }).click()
   await expect(route).toContainText('Перейдите по лестнице «Лестница» на другой этаж: Антресоль')
   await page.getByText('Подробнее').click()

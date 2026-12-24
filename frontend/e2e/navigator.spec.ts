@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { clickPassage, freshSpace, watchErrors } from './helpers'
+import { clickPassage, freshSpace, search, watchErrors } from './helpers'
 
 test('главный сценарий: поиск, маршрут, закрытый проход, наблюдение, новый маршрут', async ({ page, request }) => {
   const errors = watchErrors(page)
@@ -7,7 +7,7 @@ test('главный сценарий: поиск, маршрут, закрыт�
   await page.goto(`/#/${space}/navigator`)
   const distance = page.getByTestId('distance')
 
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await expect(distance).toHaveText('8 м')
   await expect(page.getByRole('group', { name: 'Где лежит' })).toContainText('R2/S1/L3/C4')
@@ -41,7 +41,7 @@ test('главный сценарий: поиск, маршрут, закрыт�
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Найти', exact: true }).click()
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await expect(page.getByRole('group', { name: 'Где лежит' })).toContainText('R1/S1/L1/C1')
 
@@ -57,7 +57,7 @@ test('старт с точки на карте: полная длина, одн�
   const errors = watchErrors(page)
   const space = await freshSpace(request, 'Мастерская, старт с точки')
   await page.goto(`/#/${space}/navigator`)
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await page.getByLabel('Откуда идём').selectOption('')
   await expect(page.getByText('без этого путь не построить')).toBeVisible()
@@ -88,7 +88,7 @@ test('старт с точки на карте: полная длина, одн�
 test('тележка шире человека: предупреждение и выбор профиля', async ({ page, request }) => {
   const space = await freshSpace(request, 'Склад, тележка')
   await page.goto(`/#/${space}/navigator`)
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await page.getByText('Подробнее').click()
   await expect(page.getByText('нужно не меньше 0,3 м')).toBeVisible()
@@ -107,7 +107,7 @@ test('без WebGL остаётся план и понятное сообщен�
   })
   const space = await freshSpace(request, 'Склад без WebGL')
   await page.goto(`/#/${space}/navigator`)
-  await page.getByLabel('Поиск предмета').fill('P-014')
+  await search(page, 'P-014')
   await page.getByRole('button', { name: /P-014/ }).click()
   await page.getByRole('button', { name: 'Объём' }).click()
   await expect(page.getByRole('alert')).toContainText('не поддерживает WebGL')

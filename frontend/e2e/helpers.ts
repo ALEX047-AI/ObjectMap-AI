@@ -13,6 +13,13 @@ export async function freshSpace(request: APIRequestContext, name: string, from 
   return (await response.json()).space.id
 }
 
+/** Набрать запрос и дождаться ответа: до него в списке стоят прежние предметы, и нажатие пришлось бы на уходящую строку. */
+export async function search(page: Page, text: string) {
+  const answered = page.waitForResponse(/\/ask\?/)
+  await page.getByLabel('Поиск предмета').fill(text)
+  await answered
+}
+
 /** Точка холста по координатам карты в метрах. */
 export async function at(page: Page, x: number, y: number) {
   const canvas = page.locator('.map-canvas:not(.preview *)')

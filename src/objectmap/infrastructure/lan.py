@@ -24,6 +24,31 @@ MAX_MISSES = 20
 PORT_TRIES = 20
 
 
+class _NamedAddresses:
+    """Остальные адреса компьютера по его имени: они нужны, когда связь идёт через VPN.
+
+    На Mac и в неисправной сети ответ об имени ждут десятки секунд, поэтому поиск идёт в стороне и не задерживает экран.
+    """
+
+    def __init__(self) -> None:
+        self._thread: threading.Thread | None = None
+        self._known: list[str] = []
+
+    def _look(self) -> None:
+        with contextlib.suppress(OSError):
+            self._known = socket.gethostbyname_ex(socket.gethostname())[2]
+
+    def get(self) -> list[str]:
+        if self._thread is None or not self._thread.is_alive():
+            self._thread = threading.Thread(target=self._look, daemon=True, name="objectmap-addresses")
+            self._thread.start()
+        self._thread.join(0.5)
+        return self._known
+
+
+_named = _NamedAddresses()
+
+
 def private_addresses() -> list[str]:
     """Частные адреса IPv4 этого компьютера; первым идёт тот, через который идёт связь."""
     found: list[str] = []
@@ -34,8 +59,7 @@ def private_addresses() -> list[str]:
             found.append(probe.getsockname()[0])
         except OSError:
             pass
-    with contextlib.suppress(OSError):
-        found += socket.gethostbyname_ex(socket.gethostname())[2]
+    found += _named.get()
     return [a for a in dict.fromkeys(found) if _is_home(a)]
 
 

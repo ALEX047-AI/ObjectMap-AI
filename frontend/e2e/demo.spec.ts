@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { clickPassage, watchErrors } from './helpers'
+import { clickPassage, search, watchErrors } from './helpers'
 
 /** Показ для комиссии из docs/DEMO.md: только интерфейс, своя база и настоящий перезапуск сервера. */
 const PORT = 8130
@@ -32,7 +32,7 @@ test('показ: поиск, обход, метка, подтверждение
   const shot = (name: string) => page.screenshot({ path: `e2e/shots/demo-${name}.png` })
   const find = async (p: Page) => {
     await p.getByRole('button', { name: 'Найти', exact: true }).click()
-    await p.getByLabel('Поиск предмета').fill('P-014')
+    await search(p, 'P-014')
     await p.getByRole('button', { name: /P-014/ }).click()
   }
   const distance = page.getByTestId('distance')
@@ -115,7 +115,7 @@ test('показ: поиск, обход, метка, подтверждение
   // 6. Второе помещение на той же программе.
   await page.locator('.topbar select').selectOption({ label: 'Учебная мастерская' })
   await page.getByRole('button', { name: 'Найти', exact: true }).click()
-  await page.getByLabel('Поиск предмета').fill('Штангенциркуль')
+  await search(page, 'Штангенциркуль')
   await page.getByRole('button', { name: /M-003/ }).click()
   await expect(route).toContainText('A/S1/L2/C1')
   await shot('7-мастерская')
