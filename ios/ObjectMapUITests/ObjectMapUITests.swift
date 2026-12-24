@@ -43,10 +43,12 @@ final class ObjectMapUITests: XCTestCase {
         let page = app.webViews
         let space = page.buttons.containing(NSPredicate(format: "label CONTAINS 'Технический склад'")).firstMatch
         XCTAssertTrue(space.waitForExistence(timeout: 30))
+        Thread.sleep(forTimeInterval: 2) // картинки
         shot("1-помещения")
         space.tap()
         let search = page.searchFields.firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 15))
+        Thread.sleep(forTimeInterval: 3) // картинки
         shot("2-поиск")
         search.tap()
         search.typeText("P-014")
@@ -85,7 +87,7 @@ final class ObjectMapUITests: XCTestCase {
         app.buttons["Подключить"].tap()
         XCTAssertTrue(app.staticTexts["problem"].waitForExistence(timeout: 5))
         address.tap()
-        address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11) + "127.0.0.1:9")
+        address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11) + "127.0.0.1:8999")
         app.buttons["Подключить"].tap()
         XCTAssertTrue(app.staticTexts["Компьютер не отвечает"].waitForExistence(timeout: 20))
         shot("4-нет-связи")

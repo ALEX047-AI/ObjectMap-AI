@@ -8,12 +8,14 @@ struct StudioView: View {
     @State private var failure: String?
     @State private var attempt = 0
     @State private var repairing = false
+    @State private var opened = false
 
     var body: some View {
         ZStack {
-            StudioPage(address: address, first: connection.takeStart, attempt: attempt, failure: $failure)
+            StudioPage(address: address, first: connection.takeStart, attempt: attempt, failure: $failure, opened: $opened)
                 .ignoresSafeArea()
-                .opacity(failure == nil ? 1 : 0)
+                .opacity(opened && failure == nil ? 1 : 0)
+            if !opened, failure == nil { ProgressView("Ищу компьютер…").controlSize(.large) }
             if let failure { offline(failure) }
         }
         .sheet(isPresented: $repairing) { PairingView() }
@@ -36,6 +38,7 @@ struct StudioView: View {
 
     private func retry() {
         failure = nil
+        opened = false
         attempt += 1
     }
 }
@@ -45,6 +48,7 @@ private struct StudioPage: UIViewRepresentable {
     let first: () -> URL?
     let attempt: Int
     @Binding var failure: String?
+    @Binding var opened: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -69,6 +73,7 @@ private struct StudioPage: UIViewRepresentable {
 
     private func load(_ page: WKWebView, _ coordinator: Coordinator) {
         coordinator.attempt = attempt
+        coordinator.watch()
         // Обычная загрузка по тому же адресу с новым # не перезапустила бы страницу, и код остался бы непрочитанным
         let request = URLRequest(url: first() ?? address, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
         if page.url == nil {
@@ -83,7 +88,26 @@ private struct StudioPage: UIViewRepresentable {
         var parent: StudioPage
         var attempt = 0
 
+        private var waiting: Task<Void, Never>?
+
         init(_ parent: StudioPage) { self.parent = parent }
+
+        /// WebKit не всегда сообщает о неудаче, а пустой экран ничего не объясняет.
+        func watch() {
+            waiting?.cancel()
+            waiting = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(10))
+                guard !Task.isCancelled, let self else { return }
+                self.parent.failure = "Нет ответа за 10 секунд."
+            }
+        }
+
+        func webView(_ page: WKWebView, didCommit navigation: WKNavigation!) {
+            guard page.url?.host() == parent.address.host() else { return }
+            waiting?.cancel()
+            parent.failure = nil
+            parent.opened = true
+        }
 
         /// Приложение показывает только свой компьютер. Чужие ссылки открывает Safari, если их выбрал человек.
         func webView(_ page: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
@@ -97,6 +121,7 @@ private struct StudioPage: UIViewRepresentable {
         func webView(_ page: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             let code = (error as NSError).code
             guard code != NSURLErrorCancelled, code != 102 else { return }
+            waiting?.cancel()
             parent.failure = error.localizedDescription
         }
 

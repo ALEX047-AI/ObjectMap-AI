@@ -457,6 +457,7 @@ dialog ol, dialog ul.plain { margin: 0; padding-left: 22px; display: grid; gap: 
   .badge { right: calc(50% - 26px); }
   .topbar { min-height: 52px; padding: calc(4px + env(safe-area-inset-top)) 12px 4px; }
   .page { padding: 4px 16px 32px; }
+  .main:not(:has(.topbar)) .page { padding-top: calc(16px + env(safe-area-inset-top)); }
   .workspace { flex-direction: column; height: auto; min-height: 100%; padding: 0 12px 12px; }
   .workspace > .page { flex: none; }
   .panel, .panel.narrow, .panel.side, .is-kiosk .panel { width: auto; overflow: visible; }

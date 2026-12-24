@@ -8,11 +8,7 @@ permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15-intel]
+    runs-on: macos-15-intel # свободных Mac на Apple Silicon у GitHub часто нет
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-${{ matrix.os }}
+          name: ios
           path: |
             ios/shots
             ios/ObjectMap-unsigned.ipa
