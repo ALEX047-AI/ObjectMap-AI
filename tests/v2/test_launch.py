@@ -81,3 +81,24 @@ def test_start_file_is_plain_ascii_with_windows_line_ends():
     raw = (PACKAGING / "start_objectmap.cmd").read_bytes()
     raw.decode("ascii")
     assert raw.count(b"\n") == raw.count(b"\r\n") > 10
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="окно консоли есть только в Windows")
+def test_click_in_the_window_cannot_freeze_the_program(tmp_path):
+    code = (
+        "import ctypes, sys\n"
+        f"sys.path.insert(0, {str(PACKAGING)!r})\n"
+        "import start\n"
+        "k = ctypes.WinDLL('kernel32'); k.GetStdHandle.restype = ctypes.c_void_p\n"
+        "def quick():\n"
+        "    mode = ctypes.c_ulong()\n"
+        "    assert k.GetConsoleMode(ctypes.c_void_p(k.GetStdHandle(-10)), ctypes.byref(mode))\n"
+        "    return bool(mode.value & 0x40)\n"
+        "seen = []\n"
+        "for allowed in (True, False, True):\n"
+        "    start.selection(allowed); seen.append(quick())\n"
+        "open('seen.txt', 'w').write(repr(seen))\n"
+    )
+    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, creationflags=flags, check=True, timeout=60)
+    assert (tmp_path / "seen.txt").read_text() == "[True, False, True]"

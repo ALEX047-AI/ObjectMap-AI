@@ -18,6 +18,21 @@ PROGRAM, DATA = ROOT / "program", ROOT / "data"
 MARK = PROGRAM / "installed.txt"
 
 
+def selection(allowed: bool) -> None:
+    """Выделение мышью в этом окне. Пока оно идёт, Windows останавливает вывод, и программа замирает от одного щелчка."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    system = ctypes.WinDLL("kernel32", use_last_error=True)
+    system.GetStdHandle.restype = wintypes.HANDLE
+    window, mode = wintypes.HANDLE(system.GetStdHandle(-10)), wintypes.DWORD()  # -10: ввод этого окна
+    if system.GetConsoleMode(window, ctypes.byref(mode)):  # не окно, а файл или канал: менять нечего
+        quick_edit, extended = 0x40, 0x80
+        system.SetConsoleMode(window, (mode.value | quick_edit if allowed else mode.value & ~quick_edit) | extended)
+
+
 def install(wheel: Path) -> Path:
     """Вернуть Python установленной программы. Повторная установка нужна только для другого пакета."""
     python = PROGRAM / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -41,8 +56,16 @@ def main() -> int:
     if len(wheels) != 1:
         print(f"В папке {HERE} должен лежать один файл objectmap_ai-*.whl. Распакуйте архив версии заново.")
         return 1
+    selection(allowed=False)
     try:
-        python = install(wheels[0])
+        return start(wheels[0])
+    finally:
+        selection(allowed=True)
+
+
+def start(wheel: Path) -> int:
+    try:
+        python = install(wheel)
     except (subprocess.CalledProcessError, OSError) as exc:
         print(f"Установить программу не удалось: {exc}\nПроверьте интернет и запустите файл ещё раз.")
         return 1
