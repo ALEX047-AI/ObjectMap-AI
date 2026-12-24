@@ -1,0 +1,198 @@
+{
+ "seed": 2026,
+ "python": "3.12.3",
+ "rooms": [
+  {
+   "room": "кладовая",
+   "width_m": 8,
+   "depth_m": 6,
+   "racks": 6,
+   "lists": [
+    {
+     "items": 3,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.214,
+     "shorter_than_listed_min": 0.0,
+     "shorter_than_listed_max": 0.551,
+     "shorter_than_nearest_mean": 0.009,
+     "shorter_than_nearest_max": 0.054,
+     "median_seconds": 0.0,
+     "max_seconds": 0.0001
+    },
+    {
+     "items": 5,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.44,
+     "shorter_than_listed_min": 0.0,
+     "shorter_than_listed_max": 0.598,
+     "shorter_than_nearest_mean": 0.006,
+     "shorter_than_nearest_max": 0.036,
+     "median_seconds": 0.0002,
+     "max_seconds": 0.0003
+    }
+   ]
+  },
+  {
+   "room": "мастерская",
+   "width_m": 14,
+   "depth_m": 10,
+   "racks": 20,
+   "lists": [
+    {
+     "items": 3,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.191,
+     "shorter_than_listed_min": 0.0,
+     "shorter_than_listed_max": 0.482,
+     "shorter_than_nearest_mean": 0.011,
+     "shorter_than_nearest_max": 0.223,
+     "median_seconds": 0.0,
+     "max_seconds": 0.0001
+    },
+    {
+     "items": 5,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.344,
+     "shorter_than_listed_min": 0.0,
+     "shorter_than_listed_max": 0.695,
+     "shorter_than_nearest_mean": 0.019,
+     "shorter_than_nearest_max": 0.242,
+     "median_seconds": 0.0002,
+     "max_seconds": 0.0004
+    },
+    {
+     "items": 8,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.503,
+     "shorter_than_listed_min": 0.258,
+     "shorter_than_listed_max": 0.688,
+     "shorter_than_nearest_mean": 0.027,
+     "shorter_than_nearest_max": 0.163,
+     "median_seconds": 0.0041,
+     "max_seconds": 0.0064
+    },
+    {
+     "items": 11,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.599,
+     "shorter_than_listed_min": 0.448,
+     "shorter_than_listed_max": 0.737,
+     "shorter_than_nearest_mean": 0.038,
+     "shorter_than_nearest_max": 0.192,
+     "median_seconds": 0.0854,
+     "max_seconds": 0.1515
+    },
+    {
+     "items": 15,
+     "lists": 100,
+     "exact": false,
+     "shorter_than_listed_mean": 0.664,
+     "shorter_than_listed_min": 0.569,
+     "shorter_than_listed_max": 0.773,
+     "shorter_than_nearest_mean": 0.011,
+     "shorter_than_nearest_max": 0.25,
+     "median_seconds": 0.014,
+     "max_seconds": 0.0227
+    },
+    {
+     "items": 20,
+     "lists": 100,
+     "exact": false,
+     "shorter_than_listed_mean": 0.739,
+     "shorter_than_listed_min": 0.589,
+     "shorter_than_listed_max": 0.787,
+     "shorter_than_nearest_mean": 0.087,
+     "shorter_than_nearest_max": 0.107,
+     "median_seconds": 0.0292,
+     "max_seconds": 0.0409
+    }
+   ]
+  },
+  {
+   "room": "склад",
+   "width_m": 24,
+   "depth_m": 16,
+   "racks": 48,
+   "lists": [
+    {
+     "items": 3,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.178,
+     "shorter_than_listed_min": -0.0,
+     "shorter_than_listed_max": 0.571,
+     "shorter_than_nearest_mean": 0.008,
+     "shorter_than_nearest_max": 0.146,
+     "median_seconds": 0.0,
+     "max_seconds": 0.0001
+    },
+    {
+     "items": 5,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.334,
+     "shorter_than_listed_min": 0.0,
+     "shorter_than_listed_max": 0.545,
+     "shorter_than_nearest_mean": 0.021,
+     "shorter_than_nearest_max": 0.162,
+     "median_seconds": 0.0002,
+     "max_seconds": 0.0004
+    },
+    {
+     "items": 8,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.454,
+     "shorter_than_listed_min": 0.161,
+     "shorter_than_listed_max": 0.686,
+     "shorter_than_nearest_mean": 0.053,
+     "shorter_than_nearest_max": 0.188,
+     "median_seconds": 0.0045,
+     "max_seconds": 0.007
+    },
+    {
+     "items": 11,
+     "lists": 100,
+     "exact": true,
+     "shorter_than_listed_mean": 0.536,
+     "shorter_than_listed_min": 0.254,
+     "shorter_than_listed_max": 0.702,
+     "shorter_than_nearest_mean": 0.058,
+     "shorter_than_nearest_max": 0.187,
+     "median_seconds": 0.082,
+     "max_seconds": 0.1764
+    },
+    {
+     "items": 15,
+     "lists": 100,
+     "exact": false,
+     "shorter_than_listed_mean": 0.616,
+     "shorter_than_listed_min": 0.491,
+     "shorter_than_listed_max": 0.709,
+     "shorter_than_nearest_mean": 0.034,
+     "shorter_than_nearest_max": 0.17,
+     "median_seconds": 0.0144,
+     "max_seconds": 0.025
+    },
+    {
+     "items": 20,
+     "lists": 100,
+     "exact": false,
+     "shorter_than_listed_mean": 0.68,
+     "shorter_than_listed_min": 0.524,
+     "shorter_than_listed_max": 0.756,
+     "shorter_than_nearest_mean": 0.019,
+     "shorter_than_nearest_max": 0.172,
+     "median_seconds": 0.0412,
+     "max_seconds": 0.065
+    }
+   ]
+  }
+ ]
+}

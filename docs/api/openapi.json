@@ -1,0 +1,5410 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "ObjectMap AI API",
+  "version": "2.0.0.dev3"
+ },
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "tags": [
+     "Система"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/ready": {
+   "get": {
+    "tags": [
+     "Система"
+    ],
+    "summary": "Ready",
+    "operationId": "ready_api_v1_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Ready Api V1 Ready Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me": {
+   "get": {
+    "tags": [
+     "Система"
+    ],
+    "summary": "Me",
+    "operationId": "me_api_v1_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Me Api V1 Me Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/capabilities": {
+   "get": {
+    "tags": [
+     "Система"
+    ],
+    "summary": "Capabilities",
+    "operationId": "capabilities_api_v1_capabilities_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Capabilities Api V1 Capabilities Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/profiles": {
+   "get": {
+    "tags": [
+     "Система"
+    ],
+    "summary": "Profiles",
+    "operationId": "profiles_api_v1_profiles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Profiles Api V1 Profiles Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "List Spaces",
+    "operationId": "list_spaces_api_v1_spaces_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response List Spaces Api V1 Spaces Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Create Space",
+    "operationId": "create_space_api_v1_spaces_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpaceCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Space Api V1 Spaces Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Get Space",
+    "operationId": "get_space_api_v1_spaces__space_id__get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Space Api V1 Spaces  Space Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Patch Space",
+    "operationId": "patch_space_api_v1_spaces__space_id__patch",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpacePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Patch Space Api V1 Spaces  Space Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/floors": {
+   "post": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Create Floor",
+    "operationId": "create_floor_api_v1_spaces__space_id__floors_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FloorCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Floor Api V1 Spaces  Space Id  Floors Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/integrity": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Integrity",
+    "operationId": "integrity_api_v1_spaces__space_id__integrity_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Integrity Api V1 Spaces  Space Id  Integrity Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/usg": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Usg",
+    "operationId": "usg_api_v1_spaces__space_id__usg_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Usg Api V1 Spaces  Space Id  Usg Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/analytics": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Analytics",
+    "operationId": "analytics_api_v1_spaces__space_id__analytics_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Analytics Api V1 Spaces  Space Id  Analytics Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/audit": {
+   "get": {
+    "tags": [
+     "Пространства"
+    ],
+    "summary": "Audit",
+    "operationId": "audit_api_v1_spaces__space_id__audit_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Audit Api V1 Spaces  Space Id  Audit Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/maps": {
+   "get": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "List Maps",
+    "operationId": "list_maps_api_v1_spaces__space_id__maps_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Maps Api V1 Spaces  Space Id  Maps Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Create Draft",
+    "operationId": "create_draft_api_v1_spaces__space_id__maps_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Draft Api V1 Spaces  Space Id  Maps Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}": {
+   "get": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Get Map",
+    "operationId": "get_map_api_v1_maps__map_id__get",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Map Api V1 Maps  Map Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Patch Map",
+    "operationId": "patch_map_api_v1_maps__map_id__patch",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MapPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Patch Map Api V1 Maps  Map Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Delete Draft",
+    "operationId": "delete_draft_api_v1_maps__map_id__delete",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/validate": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Validate Map",
+    "operationId": "validate_map_api_v1_maps__map_id__validate_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MapCheck"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Validate Map Api V1 Maps  Map Id  Validate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/publish": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Publish Map",
+    "operationId": "publish_map_api_v1_maps__map_id__publish_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MapPublish"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Publish Map Api V1 Maps  Map Id  Publish Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/plan": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Attach Plan",
+    "operationId": "attach_plan_api_v1_maps__map_id__plan_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlanAttach"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Attach Plan Api V1 Maps  Map Id  Plan Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/calibrate": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Calibrate",
+    "operationId": "calibrate_api_v1_maps__map_id__calibrate_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Calibrate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Calibrate Api V1 Maps  Map Id  Calibrate Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/scale": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Scale",
+    "operationId": "scale_api_v1_maps__map_id__scale_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScaleCheck"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Scale Api V1 Maps  Map Id  Scale Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/passability": {
+   "put": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Passability",
+    "description": "Задать габариты профилей движения для черновика. Пустой набор снимает проверку ширины.",
+    "operationId": "passability_api_v1_maps__map_id__passability_put",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Passability"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Passability Api V1 Maps  Map Id  Passability Put"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/propose-paths": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Propose Paths",
+    "description": "Прототип: предложить проходы по геометрии черновика. Ничего не сохраняет и не публикует.",
+    "operationId": "propose_paths_api_v1_maps__map_id__propose_paths_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PathProposal"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Propose Paths Api V1 Maps  Map Id  Propose Paths Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/resolve-address": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Resolve",
+    "operationId": "resolve_api_v1_maps__map_id__resolve_address_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AddressQuery"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Resolve Api V1 Maps  Map Id  Resolve Address Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/racks/{rack_id}": {
+   "get": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Rack",
+    "description": "Схема стеллажа. contents_source=journal: содержимое восстановлено по журналу на contents_as_of.",
+    "operationId": "rack_api_v1_maps__map_id__racks__rack_id__get",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     },
+     {
+      "name": "rack_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Rack Id"
+      }
+     },
+     {
+      "name": "as_of",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Rack Api V1 Maps  Map Id  Racks  Rack Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/entities/{entity_id}/relations": {
+   "get": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Entity Relations",
+    "operationId": "entity_relations_api_v1_maps__map_id__entities__entity_id__relations_get",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     },
+     {
+      "name": "entity_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Entity Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Entity Relations Api V1 Maps  Map Id  Entities  Entity Id  Relations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tools/quick-plan": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Preview Quick Plan",
+    "description": "Показать типовой план по размерам комнаты. Ничего не сохраняет.",
+    "operationId": "preview_quick_plan_api_v1_tools_quick_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoomSketch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Preview Quick Plan Api V1 Tools Quick Plan Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/maps/{map_id}/quick-plan": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Quick Plan",
+    "description": "Заполнить пустой черновик типовым планом. Габариты и расстановка условные до проверки на месте.",
+    "operationId": "quick_plan_api_v1_maps__map_id__quick_plan_post",
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuickPlan"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Quick Plan Api V1 Maps  Map Id  Quick Plan Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/tools/rack-template": {
+   "post": {
+    "tags": [
+     "Карты"
+    ],
+    "summary": "Make Rack",
+    "description": "Рассчитать разбивку стеллажа. Ничего не сохраняет: сущности добавляются в черновик обычным PATCH.",
+    "operationId": "make_rack_api_v1_tools_rack_template_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RackTemplate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Make Rack Api V1 Tools Rack Template Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/search": {
+   "get": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Search",
+    "operationId": "search_api_v1_search_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 200,
+       "default": "",
+       "title": "Q"
+      }
+     },
+     {
+      "name": "category",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "name": "rack",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Rack"
+      }
+     },
+     {
+      "name": "level",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Level"
+      }
+     },
+     {
+      "name": "placed",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Placed"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Search Api V1 Search Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/ask": {
+   "get": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Ask Question",
+    "description": "Ответить на вопрос обычными словами. Разбор по правилам, без языковой модели; данные не меняются.",
+    "operationId": "ask_question_api_v1_spaces__space_id__ask_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300,
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Ask Question Api V1 Spaces  Space Id  Ask Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/facets": {
+   "get": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Facets",
+    "operationId": "facets_api_v1_spaces__space_id__facets_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Facets Api V1 Spaces  Space Id  Facets Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/products": {
+   "post": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Create Product",
+    "operationId": "create_product_api_v1_spaces__space_id__products_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProductCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Product Api V1 Spaces  Space Id  Products Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/products/{product_id}": {
+   "get": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Get Product",
+    "operationId": "get_product_api_v1_products__product_id__get",
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Product Api V1 Products  Product Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Patch Product",
+    "operationId": "patch_product_api_v1_products__product_id__patch",
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProductPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Patch Product Api V1 Products  Product Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Delete Product",
+    "operationId": "delete_product_api_v1_products__product_id__delete",
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/products/{product_id}/instances": {
+   "post": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Create Instance",
+    "operationId": "create_instance_api_v1_products__product_id__instances_post",
+    "parameters": [
+     {
+      "name": "product_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Product Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InstanceCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Instance Api V1 Products  Product Id  Instances Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/placements": {
+   "post": {
+    "tags": [
+     "Размещения"
+    ],
+    "summary": "Create Placement",
+    "operationId": "create_placement_api_v1_placements_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlacementCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Create Placement Api V1 Placements Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/placements/{placement_id}": {
+   "patch": {
+    "tags": [
+     "Размещения"
+    ],
+    "summary": "Patch Placement",
+    "operationId": "patch_placement_api_v1_placements__placement_id__patch",
+    "parameters": [
+     {
+      "name": "placement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Placement Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlacementPatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Patch Placement Api V1 Placements  Placement Id  Patch"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/placements/{placement_id}/remove": {
+   "post": {
+    "tags": [
+     "Размещения"
+    ],
+    "summary": "Remove Placement",
+    "operationId": "remove_placement_api_v1_placements__placement_id__remove_post",
+    "parameters": [
+     {
+      "name": "placement_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Placement Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PlacementRemove"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Remove Placement Api V1 Placements  Placement Id  Remove Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/plan": {
+   "post": {
+    "tags": [
+     "SpatialGuide"
+    ],
+    "summary": "Plan Route",
+    "operationId": "plan_route_api_v1_routes_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoutePlan"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Plan Route Api V1 Routes Plan Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/blocks": {
+   "get": {
+    "tags": [
+     "SpatialGuide"
+    ],
+    "summary": "List Blocks",
+    "operationId": "list_blocks_api_v1_spaces__space_id__blocks_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Blocks Api V1 Spaces  Space Id  Blocks Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "SpatialGuide"
+    ],
+    "summary": "Create Block",
+    "operationId": "create_block_api_v1_spaces__space_id__blocks_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BlockCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Block Api V1 Spaces  Space Id  Blocks Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/blocks/{relation_id}": {
+   "delete": {
+    "tags": [
+     "SpatialGuide"
+    ],
+    "summary": "Delete Block",
+    "operationId": "delete_block_api_v1_spaces__space_id__blocks__relation_id__delete",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "relation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Relation Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/routes/tour": {
+   "post": {
+    "tags": [
+     "Навигация"
+    ],
+    "summary": "Picking",
+    "description": "Обойти все предметы списка за один проход. exact=false: порядок найден приближённо.",
+    "operationId": "picking_api_v1_routes_tour_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PickingPlan"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Picking Api V1 Routes Tour Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/observations": {
+   "post": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Create Observation",
+    "operationId": "create_observation_api_v1_observations_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationCreate"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Create Observation Api V1 Observations Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "List Observations",
+    "operationId": "list_observations_api_v1_observations_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Product Id"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Until"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0,
+       "title": "Offset"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response List Observations Api V1 Observations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/observations/{observation_id}/confirm": {
+   "post": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Confirm",
+    "operationId": "confirm_api_v1_observations__observation_id__confirm_post",
+    "parameters": [
+     {
+      "name": "observation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Observation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationConfirm"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Confirm Api V1 Observations  Observation Id  Confirm Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/observations/{observation_id}/reject": {
+   "post": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Reject",
+    "operationId": "reject_api_v1_observations__observation_id__reject_post",
+    "parameters": [
+     {
+      "name": "observation_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Observation Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationReject"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Reject Api V1 Observations  Observation Id  Reject Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/changes": {
+   "get": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Changes",
+    "operationId": "changes_api_v1_changes_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "product_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Product Id"
+      }
+     },
+     {
+      "name": "before_seq",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before Seq"
+      }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Since"
+      }
+     },
+     {
+      "name": "until",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Until"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Changes Api V1 Changes Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/snapshots": {
+   "get": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Snapshots",
+    "operationId": "snapshots_api_v1_snapshots_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "as_of",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Snapshots Api V1 Snapshots Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/snapshots/compare": {
+   "get": {
+    "tags": [
+     "ObjectMemory"
+    ],
+    "summary": "Compare",
+    "operationId": "compare_api_v1_snapshots_compare_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date-time",
+       "title": "End"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Compare Api V1 Snapshots Compare Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/media": {
+   "post": {
+    "tags": [
+     "Медиа"
+    ],
+    "summary": "Upload",
+    "operationId": "upload_api_v1_spaces__space_id__media_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_v1_spaces__space_id__media_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Upload Api V1 Spaces  Space Id  Media Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/scan": {
+   "post": {
+    "tags": [
+     "Метки"
+    ],
+    "summary": "Scan",
+    "description": "Прочитать QR и штрихкоды на снимке или кадре камеры.\n\nИзображение не сохраняется, наблюдение не создаётся. Текст метки недоверенный: он только\nсравнивается с известными объектами пространства.",
+    "operationId": "scan_api_v1_spaces__space_id__scan_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_scan_api_v1_spaces__space_id__scan_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Scan Api V1 Spaces  Space Id  Scan Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/recognise": {
+   "post": {
+    "tags": [
+     "Метки"
+    ],
+    "summary": "Recognise",
+    "description": "Прочитать метки и найти предметы, похожие на снимок, среди фотографий каталога.\n\nИзображение не сохраняется, наблюдение не создаётся. agreeing — число совпавших деталей, а не вероятность.",
+    "operationId": "recognise_api_v1_spaces__space_id__recognise_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_recognise_api_v1_spaces__space_id__recognise_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Recognise Api V1 Spaces  Space Id  Recognise Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/labels/{subject}/{subject_id}": {
+   "get": {
+    "tags": [
+     "Метки"
+    ],
+    "summary": "Label Image",
+    "description": "QR-метка объекта в PNG для печати.",
+    "operationId": "label_image_api_v1_spaces__space_id__labels__subject___subject_id__get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     },
+     {
+      "name": "subject",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "enum": [
+        "cell",
+        "product",
+        "instance"
+       ],
+       "type": "string",
+       "title": "Subject"
+      }
+     },
+     {
+      "name": "subject_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Subject Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/media/{media_id}": {
+   "get": {
+    "tags": [
+     "Медиа"
+    ],
+    "summary": "Get Media",
+    "operationId": "get_media_api_v1_media__media_id__get",
+    "parameters": [
+     {
+      "name": "media_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Media Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/export": {
+   "get": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Export Json",
+    "operationId": "export_json_api_v1_spaces__space_id__export_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Export Json Api V1 Spaces  Space Id  Export Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/import": {
+   "post": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Import Json",
+    "operationId": "import_json_api_v1_spaces_import_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpaceImport"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Import Json Api V1 Spaces Import Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/export.csv": {
+   "get": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Export Csv",
+    "operationId": "export_csv_api_v1_spaces__space_id__export_csv_get",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/spaces/{space_id}/import.csv": {
+   "post": {
+    "tags": [
+     "Перенос данных"
+    ],
+    "summary": "Import Csv",
+    "operationId": "import_csv_api_v1_spaces__space_id__import_csv_post",
+    "parameters": [
+     {
+      "name": "space_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Space Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CsvImport"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Import Csv Api V1 Spaces  Space Id  Import Csv Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/maps": {
+   "get": {
+    "tags": [
+     "Совместимость v0.4"
+    ],
+    "summary": "List Maps",
+    "operationId": "list_maps_api_maps_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response List Maps Api Maps Get"
+        }
+       }
+      }
+     }
+    },
+    "deprecated": true
+   }
+  },
+  "/api/maps/{map_id}": {
+   "get": {
+    "tags": [
+     "Совместимость v0.4"
+    ],
+    "summary": "Map Detail",
+    "operationId": "map_detail_api_maps__map_id__get",
+    "deprecated": true,
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Map Detail Api Maps  Map Id  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/maps/{map_id}/search": {
+   "get": {
+    "tags": [
+     "Совместимость v0.4"
+    ],
+    "summary": "Search",
+    "operationId": "search_api_maps__map_id__search_get",
+    "deprecated": true,
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "title": "Q"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Search Api Maps  Map Id  Search Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/maps/{map_id}/locate/{sku}": {
+   "get": {
+    "tags": [
+     "Совместимость v0.4"
+    ],
+    "summary": "Locate",
+    "operationId": "locate_api_maps__map_id__locate__sku__get",
+    "deprecated": true,
+    "parameters": [
+     {
+      "name": "map_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Map Id"
+      }
+     },
+     {
+      "name": "sku",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sku"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "entrance",
+       "title": "Start"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "title": "Response Locate Api Maps  Map Id  Locate  Sku  Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AddressQuery": {
+    "properties": {
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "z": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Z"
+     },
+     "uncertainty_m": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Uncertainty M",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "x",
+     "y"
+    ],
+    "title": "AddressQuery"
+   },
+   "BlockCreate": {
+    "properties": {
+     "relation_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Relation Id"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "relation_id"
+    ],
+    "title": "BlockCreate"
+   },
+   "Body_recognise_api_v1_spaces__space_id__recognise_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_recognise_api_v1_spaces__space_id__recognise_post"
+   },
+   "Body_scan_api_v1_spaces__space_id__scan_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_scan_api_v1_spaces__space_id__scan_post"
+   },
+   "Body_upload_api_v1_spaces__space_id__media_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_upload_api_v1_spaces__space_id__media_post"
+   },
+   "Calibrate": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "p1": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "P1"
+     },
+     "p2": {
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "P2"
+     },
+     "length_m": {
+      "type": "number",
+      "title": "Length M"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "p1",
+     "p2",
+     "length_m"
+    ],
+    "title": "Calibrate"
+   },
+   "ClearanceProfile": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Title",
+      "default": ""
+     },
+     "radius_m": {
+      "type": "number",
+      "maximum": 5.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Radius M",
+      "description": "Полуширина человека или тележки, измеренная на площадке"
+     },
+     "margin_m": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Margin M",
+      "description": "Запас сверх полуширины",
+      "default": 0
+     },
+     "basis": {
+      "type": "string",
+      "enum": [
+       "measured",
+       "assumed"
+      ],
+      "title": "Basis",
+      "default": "assumed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "radius_m"
+    ],
+    "title": "ClearanceProfile"
+   },
+   "CsvImport": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 5000000,
+      "title": "Text"
+     },
+     "dry_run": {
+      "type": "boolean",
+      "title": "Dry Run",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "text"
+    ],
+    "title": "CsvImport"
+   },
+   "Delete": {
+    "properties": {
+     "op": {
+      "type": "string",
+      "enum": [
+       "delete_entity",
+       "delete_relation"
+      ],
+      "title": "Op"
+     },
+     "id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "op",
+     "id"
+    ],
+    "title": "Delete"
+   },
+   "DraftCreate": {
+    "properties": {
+     "floor_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Floor Id"
+     },
+     "source_version_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Version Id"
+     },
+     "empty": {
+      "type": "boolean",
+      "title": "Empty",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "floor_id"
+    ],
+    "title": "DraftCreate"
+   },
+   "EntityInput": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "zone",
+       "rack",
+       "section",
+       "level",
+       "cell",
+       "wall",
+       "obstacle",
+       "route_node",
+       "access_point"
+      ],
+      "title": "Kind"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Name",
+      "default": ""
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id"
+     },
+     "geometry": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Geometry"
+     },
+     "props": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Props",
+      "default": {}
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "code"
+    ],
+    "title": "EntityInput"
+   },
+   "FloorCreate": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Name",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "FloorCreate"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "InstanceCreate": {
+    "properties": {
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Label",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "InstanceCreate"
+   },
+   "MapCheck": {
+    "properties": {
+     "ops": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/UpsertEntity"
+        },
+        {
+         "$ref": "#/components/schemas/UpsertRelation"
+        },
+        {
+         "$ref": "#/components/schemas/Delete"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "op",
+        "mapping": {
+         "delete_entity": "#/components/schemas/Delete",
+         "delete_relation": "#/components/schemas/Delete",
+         "upsert_entity": "#/components/schemas/UpsertEntity",
+         "upsert_relation": "#/components/schemas/UpsertRelation"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 20000,
+      "title": "Ops",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "MapCheck"
+   },
+   "MapPatch": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "ops": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/UpsertEntity"
+        },
+        {
+         "$ref": "#/components/schemas/UpsertRelation"
+        },
+        {
+         "$ref": "#/components/schemas/Delete"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "op",
+        "mapping": {
+         "delete_entity": "#/components/schemas/Delete",
+         "delete_relation": "#/components/schemas/Delete",
+         "upsert_entity": "#/components/schemas/UpsertEntity",
+         "upsert_relation": "#/components/schemas/UpsertRelation"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 20000,
+      "title": "Ops"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "ops"
+    ],
+    "title": "MapPatch"
+   },
+   "MapPublish": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision"
+    ],
+    "title": "MapPublish"
+   },
+   "ObservationConfirm": {
+    "properties": {
+     "action": {
+      "type": "string",
+      "enum": [
+       "verify",
+       "move",
+       "add",
+       "remove"
+      ],
+      "title": "Action"
+     },
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 8,
+      "title": "Idempotency Key"
+     },
+     "cell_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cell Id"
+     },
+     "from_placement_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Placement Id"
+     },
+     "instance_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instance Id"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "left",
+         "center",
+         "right"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "action",
+     "expected_revision",
+     "idempotency_key"
+    ],
+    "title": "ObservationConfirm"
+   },
+   "ObservationCreate": {
+    "properties": {
+     "space_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Space Id"
+     },
+     "product_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Id"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "seen",
+       "not_seen"
+      ],
+      "title": "Kind",
+      "default": "seen"
+     },
+     "cell_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cell Id"
+     },
+     "point": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ObservedPoint"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "observed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observed At"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "manual",
+       "photo",
+       "barcode"
+      ],
+      "title": "Source",
+      "default": "manual"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Note",
+      "default": ""
+     },
+     "media_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Media Id"
+     },
+     "label_text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label Text",
+      "description": "Текст метки, прочитанной на media_id. Сервер читает снимок заново"
+     },
+     "by_look": {
+      "type": "boolean",
+      "title": "By Look",
+      "description": "Предмет узнан по внешнему виду на media_id. Сервер сравнивает снимок с фото карточки заново",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "space_id"
+    ],
+    "title": "ObservationCreate"
+   },
+   "ObservationReject": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "ObservationReject"
+   },
+   "ObservedPoint": {
+    "properties": {
+     "floor_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Floor Id"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "z": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Z"
+     },
+     "uncertainty_m": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Uncertainty M",
+      "default": 0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "floor_id",
+     "x",
+     "y"
+    ],
+    "title": "ObservedPoint"
+   },
+   "Passability": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "profiles": {
+      "patternProperties": {
+       "^[a-z_]{1,40}$": {
+        "$ref": "#/components/schemas/ClearanceProfile"
+       }
+      },
+      "type": "object",
+      "maxProperties": 10,
+      "title": "Profiles"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "profiles"
+    ],
+    "title": "Passability"
+   },
+   "PathProposal": {
+    "properties": {
+     "ops": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/UpsertEntity"
+        },
+        {
+         "$ref": "#/components/schemas/UpsertRelation"
+        },
+        {
+         "$ref": "#/components/schemas/Delete"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "op",
+        "mapping": {
+         "delete_entity": "#/components/schemas/Delete",
+         "delete_relation": "#/components/schemas/Delete",
+         "upsert_entity": "#/components/schemas/UpsertEntity",
+         "upsert_relation": "#/components/schemas/UpsertRelation"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 20000,
+      "title": "Ops",
+      "default": []
+     },
+     "access_profile": {
+      "type": "string",
+      "pattern": "^[a-z_]{1,40}$",
+      "title": "Access Profile",
+      "default": "walking"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "PathProposal"
+   },
+   "PickingPlan": {
+    "properties": {
+     "map_version_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Map Version Id"
+     },
+     "product_ids": {
+      "items": {
+       "type": "string",
+       "maxLength": 36,
+       "minLength": 36,
+       "pattern": "^[0-9a-fA-F-]{36}$"
+      },
+      "type": "array",
+      "maxItems": 30,
+      "minItems": 1,
+      "title": "Product Ids"
+     },
+     "start_node_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Node Id"
+     },
+     "start_point": {
+      "anyOf": [
+       {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Point"
+     },
+     "finish_node_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finish Node Id"
+     },
+     "access_profile": {
+      "type": "string",
+      "pattern": "^[a-z_]{1,40}$",
+      "title": "Access Profile",
+      "default": "walking"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "map_version_id",
+     "product_ids"
+    ],
+    "title": "PickingPlan"
+   },
+   "PlacementCreate": {
+    "properties": {
+     "product_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Product Id"
+     },
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "cell_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Cell Id"
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity",
+      "default": 1
+     },
+     "instance_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Instance Id"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "left",
+         "center",
+         "right"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "product_id",
+     "expected_revision",
+     "cell_id"
+    ],
+    "title": "PlacementCreate"
+   },
+   "PlacementPatch": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "cell_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cell Id"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "left",
+         "center",
+         "right"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision"
+    ],
+    "title": "PlacementPatch"
+   },
+   "PlacementRemove": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "reason"
+    ],
+    "title": "PlacementRemove"
+   },
+   "PlanAttach": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "media_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Media Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "media_id"
+    ],
+    "title": "PlanAttach"
+   },
+   "ProductCreate": {
+    "properties": {
+     "sku": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Sku"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "category": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Category",
+      "default": ""
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 5000,
+      "title": "Description",
+      "default": ""
+     },
+     "attributes": {
+      "additionalProperties": {
+       "type": "string",
+       "maxLength": 500
+      },
+      "propertyNames": {
+       "maxLength": 60
+      },
+      "type": "object",
+      "maxProperties": 50,
+      "title": "Attributes",
+      "default": {}
+     },
+     "image_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Id"
+     },
+     "photo_ids": {
+      "items": {
+       "type": "string",
+       "maxLength": 36,
+       "minLength": 36,
+       "pattern": "^[0-9a-fA-F-]{36}$"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "title": "Photo Ids",
+      "description": "Дополнительные виды предмета для узнавания по фото",
+      "default": []
+     },
+     "barcodes": {
+      "items": {
+       "type": "string",
+       "maxLength": 40
+      },
+      "type": "array",
+      "maxItems": 20,
+      "title": "Barcodes",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "sku",
+     "name"
+    ],
+    "title": "ProductCreate"
+   },
+   "ProductPatch": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "sku": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sku"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 300,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 5000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "attributes": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "string",
+         "maxLength": 500
+        },
+        "propertyNames": {
+         "maxLength": 60
+        },
+        "type": "object",
+        "maxProperties": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attributes"
+     },
+     "image_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Id"
+     },
+     "photo_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 36,
+         "minLength": 36,
+         "pattern": "^[0-9a-fA-F-]{36}$"
+        },
+        "type": "array",
+        "maxItems": 8,
+        "description": "Дополнительные виды предмета для узнавания по фото"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Ids"
+     },
+     "barcodes": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "type": "array",
+        "maxItems": 20
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Barcodes"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision"
+    ],
+    "title": "ProductPatch"
+   },
+   "QuickPlan": {
+    "properties": {
+     "width": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Width"
+     },
+     "depth": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Depth"
+     },
+     "racks": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Racks"
+     },
+     "levels": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Levels",
+      "default": 4
+     },
+     "cells": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Cells",
+      "default": 4
+     },
+     "rack_width": {
+      "type": "number",
+      "maximum": 20.0,
+      "minimum": 0.3,
+      "title": "Rack Width",
+      "default": 2.0
+     },
+     "rack_depth": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.2,
+      "title": "Rack Depth",
+      "default": 0.6
+     },
+     "rack_height": {
+      "type": "number",
+      "maximum": 20.0,
+      "minimum": 0.3,
+      "title": "Rack Height",
+      "default": 2.0
+     },
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "width",
+     "depth",
+     "racks",
+     "expected_revision"
+    ],
+    "title": "QuickPlan"
+   },
+   "RackTemplate": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Name",
+      "default": ""
+     },
+     "parent_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Id"
+     },
+     "x": {
+      "type": "number",
+      "title": "X"
+     },
+     "y": {
+      "type": "number",
+      "title": "Y"
+     },
+     "width": {
+      "type": "number",
+      "maximum": 1000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Width"
+     },
+     "depth": {
+      "type": "number",
+      "maximum": 1000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Depth"
+     },
+     "height": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Height"
+     },
+     "rotation": {
+      "type": "number",
+      "title": "Rotation",
+      "default": 0
+     },
+     "sections": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Sections",
+      "default": 1
+     },
+     "levels": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Levels",
+      "default": 1
+     },
+     "cells": {
+      "type": "integer",
+      "maximum": 30.0,
+      "minimum": 1.0,
+      "title": "Cells",
+      "default": 1
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "x",
+     "y",
+     "width",
+     "depth"
+    ],
+    "title": "RackTemplate"
+   },
+   "RelationInput": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Id"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "CONNECTED_TO",
+       "ACCESS_VIA"
+      ],
+      "title": "Type"
+     },
+     "source_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Source Id"
+     },
+     "target_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Target Id"
+     },
+     "props": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Props",
+      "default": {}
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "source_id",
+     "target_id"
+    ],
+    "title": "RelationInput"
+   },
+   "RoomSketch": {
+    "properties": {
+     "width": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Width"
+     },
+     "depth": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Depth"
+     },
+     "racks": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Racks"
+     },
+     "levels": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Levels",
+      "default": 4
+     },
+     "cells": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Cells",
+      "default": 4
+     },
+     "rack_width": {
+      "type": "number",
+      "maximum": 20.0,
+      "minimum": 0.3,
+      "title": "Rack Width",
+      "default": 2.0
+     },
+     "rack_depth": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.2,
+      "title": "Rack Depth",
+      "default": 0.6
+     },
+     "rack_height": {
+      "type": "number",
+      "maximum": 20.0,
+      "minimum": 0.3,
+      "title": "Rack Height",
+      "default": 2.0
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "width",
+     "depth",
+     "racks"
+    ],
+    "title": "RoomSketch",
+    "description": "Комната и стеллажи в метрах."
+   },
+   "RoutePlan": {
+    "properties": {
+     "map_version_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 36,
+      "pattern": "^[0-9a-fA-F-]{36}$",
+      "title": "Map Version Id"
+     },
+     "start_node_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Node Id"
+     },
+     "start_point": {
+      "anyOf": [
+       {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Point"
+     },
+     "target_placement_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Placement Id"
+     },
+     "product_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Id"
+     },
+     "cell_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 36,
+        "minLength": 36,
+        "pattern": "^[0-9a-fA-F-]{36}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cell Id"
+     },
+     "access_profile": {
+      "type": "string",
+      "pattern": "^[a-z_]{1,40}$",
+      "title": "Access Profile",
+      "default": "walking"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "map_version_id"
+    ],
+    "title": "RoutePlan"
+   },
+   "ScaleCheck": {
+    "properties": {
+     "expected_revision": {
+      "type": "integer",
+      "title": "Expected Revision"
+     },
+     "verified": {
+      "type": "boolean",
+      "title": "Verified"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "expected_revision",
+     "verified"
+    ],
+    "title": "ScaleCheck"
+   },
+   "SpaceCreate": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "profile": {
+      "type": "string",
+      "title": "Profile",
+      "default": "warehouse"
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "title": "Description",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "SpaceCreate"
+   },
+   "SpaceImport": {
+    "properties": {
+     "document": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Document"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "document"
+    ],
+    "title": "SpaceImport"
+   },
+   "SpacePatch": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Profile"
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SpacePatch"
+   },
+   "UpsertEntity": {
+    "properties": {
+     "op": {
+      "type": "string",
+      "const": "upsert_entity",
+      "title": "Op"
+     },
+     "entity": {
+      "$ref": "#/components/schemas/EntityInput"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "op",
+     "entity"
+    ],
+    "title": "UpsertEntity"
+   },
+   "UpsertRelation": {
+    "properties": {
+     "op": {
+      "type": "string",
+      "const": "upsert_relation",
+      "title": "Op"
+     },
+     "relation": {
+      "$ref": "#/components/schemas/RelationInput"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "op",
+     "relation"
+    ],
+    "title": "UpsertRelation"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

@@ -1,0 +1,87 @@
+import { expect, test } from '@playwright/test'
+import { clickAt, freshSpace, watchErrors } from './helpers'
+
+test('план-подложка: загрузка и масштаб по двум точкам', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Новое помещение' }).click()
+  await page.getByRole('dialog').getByLabel('Название').fill(`План ${Date.now()}`)
+  await page.getByRole('dialog').getByRole('button', { name: 'Создать' }).click()
+  await page.getByRole('button', { name: 'План', exact: true }).click()
+  await page.getByRole('button', { name: 'Начать с чистого листа' }).click()
+
+  // План 800 × 600 рисует сам браузер; контрольный отрезок длиной 400 пкс.
+  const png = await page.evaluate(() => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 800, height: 600 })
+    const g = canvas.getContext('2d')!
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, 800, 600)
+    g.strokeRect(200, 150, 400, 300)
+    return canvas.toDataURL('image/png').split(',')[1]!
+  })
+  await page.getByLabel(/Чертёж или скан/).setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+  await expect(page.locator('image.plan, .plan image, .plan')).toHaveCount(1)
+  const canvas = page.locator('.map-canvas')
+  const [cx, cy] = await canvas.evaluate((e: HTMLElement) => [Number(e.dataset.cx), Number(e.dataset.cy)])
+  await clickAt(page, cx! - 200, cy!)
+  await clickAt(page, cx! + 200, cy!)
+  await page.getByLabel('Расстояние между точками, м').fill('10')
+  await page.getByRole('button', { name: 'Установить масштаб' }).click()
+  await expect(page.getByText('Масштаб установлен')).toBeVisible()
+  await page.getByText('Слои и сетка').click()
+  await expect(page.getByText('Ровнять по шагу 0,1 м')).toBeVisible()
+
+  // Отрезок в четверть ширины плана (200 пкс) теперь измеряется в метрах: 5 м.
+  const [mx, my] = await canvas.evaluate((e: HTMLElement) => [Number(e.dataset.cx), Number(e.dataset.cy)])
+  await page.getByRole('toolbar').getByRole('button', { name: 'Точка пути' }).click()
+  await clickAt(page, mx! - 2.5, my!)
+  await clickAt(page, mx! + 2.5, my!)
+  await page.getByRole('toolbar').getByRole('button', { name: 'Проход', exact: true }).click()
+  await clickAt(page, mx! - 2.5, my!)
+  await clickAt(page, mx! + 2.5, my!)
+  await expect(page.getByRole('region', { name: 'Свойства' })).toContainText('5 м')
+  expect(errors).toEqual([])
+})
+
+test('каталог: CSV с ошибкой не записывается, исправленный загружается', async ({ page, request }) => {
+  const errors = watchErrors(page)
+  const space = await freshSpace(request, 'CSV')
+  await page.goto(`/#/${space}/catalog`)
+  await page.getByText('Таблица Excel').click()
+  await page.getByRole('button', { name: 'Загрузить CSV' }).click()
+  const file = (text: string) => ({ name: 'items.csv', mimeType: 'text/csv', buffer: Buffer.from(text) })
+  const input = page.getByLabel('Файл CSV')
+  await input.setInputFiles(file('sku;name;address;quantity\nX-1;Рулетка;R9/S1/L1/C1;3\n'))
+  await expect(page.getByRole('dialog')).toContainText('Строка 2')
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Загрузить' })).toBeDisabled()
+  await input.setInputFiles(file('sku;name;address;quantity\nX-1;Рулетка;R1/S1/L1/C1;3\n'))
+  await page.getByRole('dialog').getByRole('button', { name: 'Загрузить' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByLabel('Поиск по каталогу').fill('Рулетка')
+  await expect(page.getByRole('button', { name: /X-1/ })).toContainText('Стеллаж R1, полка 1, место 1')
+  expect(errors).toEqual([])
+})
+
+test('отклонение наблюдения требует причины и не меняет место', async ({ page, request }, info) => {
+  const space = await freshSpace(request, 'Отказ')
+  await page.goto(`/#/${space}/memory`)
+  await page.getByRole('button', { name: 'Сообщить о предмете' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Поиск предмета').fill('P-014')
+  await dialog.getByRole('button', { name: /P-014/ }).click()
+  await dialog.getByLabel('Ячейка').selectOption({ label: 'R3/S1/L1/C1' })
+  await dialog.getByRole('button', { name: 'Отправить на проверку' }).click()
+  await page.getByRole('button', { name: 'Проверить' }).click()
+  await page.screenshot({ path: `e2e/shots/${info.project.name}-review.png` })
+  await dialog.getByRole('button', { name: 'Отклонить', exact: true }).click()
+  await expect(dialog.getByRole('alert')).toContainText('укажите основание')
+  await dialog.getByLabel('Основание').fill('Похожая банка')
+  await dialog.getByRole('button', { name: 'Отклонить', exact: true }).click()
+  await expect(page.getByText('Проверять нечего')).toBeVisible()
+  await page.getByRole('button', { name: 'Как было на дату' }).click()
+  await expect(page.getByText(/Различий нет/)).toBeVisible()
+  await expect(page.getByRole('row', { name: /P-014/ })).toContainText('R2/S1/L3/C4')
+  await page.getByRole('button', { name: 'Что менялось' }).click()
+  await expect(page.locator('.timescale svg')).toBeVisible()
+  await page.screenshot({ path: `e2e/shots/${info.project.name}-journal.png` })
+})

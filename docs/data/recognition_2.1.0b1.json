@@ -1,0 +1,118 @@
+{
+ "dataset": "Stanford Mobile Visual Search, https://purl.stanford.edu/rb470rw0983",
+ "matcher": "SIFT + RANSAC, OpenCV 5.1.0",
+ "rule": {
+  "sure": 20,
+  "coverage": 0.1,
+  "possible": 9,
+  "lead": 1.5
+ },
+ "python": "3.12.3",
+ "sets": [
+  {
+   "folder": "dvd_covers",
+   "references": 100,
+   "photos": 400,
+   "first_is_right": 397,
+   "right_among_candidates": 397,
+   "recognised_right": 384,
+   "recognised_wrong": 0,
+   "left_to_human": 13,
+   "nothing": 3,
+   "absent_item": {
+    "nothing": 354,
+    "choose": 28,
+    "recognised": 18
+   },
+   "by_camera": {
+    "Canon": {
+     "photos": 100,
+     "first_is_right": 100
+    },
+    "Droid": {
+     "photos": 100,
+     "first_is_right": 99
+    },
+    "E63": {
+     "photos": 100,
+     "first_is_right": 99
+    },
+    "Palm": {
+     "photos": 100,
+     "first_is_right": 99
+    }
+   },
+   "median_seconds_one_core": 2.55
+  },
+  {
+   "folder": "cd_covers",
+   "references": 100,
+   "photos": 400,
+   "first_is_right": 380,
+   "right_among_candidates": 385,
+   "recognised_right": 352,
+   "recognised_wrong": 4,
+   "left_to_human": 29,
+   "nothing": 15,
+   "absent_item": {
+    "nothing": 374,
+    "choose": 19,
+    "recognised": 7
+   },
+   "by_camera": {
+    "Canon": {
+     "photos": 100,
+     "first_is_right": 97
+    },
+    "Droid": {
+     "photos": 100,
+     "first_is_right": 100
+    },
+    "E63": {
+     "photos": 100,
+     "first_is_right": 92
+    },
+    "Palm": {
+     "photos": 100,
+     "first_is_right": 91
+    }
+   },
+   "median_seconds_one_core": 3.11
+  },
+  {
+   "folder": "book_covers",
+   "references": 101,
+   "photos": 404,
+   "first_is_right": 394,
+   "right_among_candidates": 395,
+   "recognised_right": 379,
+   "recognised_wrong": 1,
+   "left_to_human": 15,
+   "nothing": 9,
+   "absent_item": {
+    "nothing": 387,
+    "choose": 14,
+    "recognised": 3
+   },
+   "by_camera": {
+    "5800": {
+     "photos": 101,
+     "first_is_right": 99
+    },
+    "Canon": {
+     "photos": 101,
+     "first_is_right": 98
+    },
+    "Droid": {
+     "photos": 101,
+     "first_is_right": 99
+    },
+    "iPhone": {
+     "photos": 101,
+     "first_is_right": 98
+    }
+   },
+   "median_seconds_one_core": 3.82
+  }
+ ]
+}

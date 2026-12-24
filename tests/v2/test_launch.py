@@ -1,0 +1,72 @@
+"""Запуск одной командой: занятый порт, готовность, открытие страницы."""
+
+import json
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from objectmap import cli
+from objectmap.main import app_version
+
+PACKAGING = Path(__file__).parents[2] / "packaging" / "windows"
+
+
+@pytest.fixture
+def occupied():
+    with socket.socket() as holder:
+        holder.bind(("127.0.0.1", 0))
+        holder.listen()
+        yield holder.getsockname()[1]
+
+
+def test_busy_port_is_replaced_and_page_opens(monkeypatch, tmp_path, occupied):
+    started = {}
+    monkeypatch.setattr(cli, "serve", lambda settings, host, port: started.update(host=host, port=port))
+    monkeypatch.setattr(cli, "_open_when_ready", lambda port: started.update(opened=port))
+    assert cli.main(["serve", "--open", "--port", str(occupied)]) == 0
+    time.sleep(0.05)
+    assert started["host"] == "127.0.0.1" and occupied < started["port"] < occupied + 20
+    assert started["opened"] == started["port"]
+
+
+def test_second_start_opens_the_running_program(monkeypatch):
+    opened = []
+    monkeypatch.setattr(cli, "_health", lambda port: {"version": app_version()})
+    monkeypatch.setattr(cli.webbrowser, "open", opened.append)
+    monkeypatch.setattr(cli, "serve", lambda *_: pytest.fail("вторая копия не нужна"))
+    assert cli.main(["serve", "--open", "--port", "8000"]) == 0 and opened == ["http://127.0.0.1:8000"]
+
+
+def test_real_server_opens_the_browser_after_it_is_ready(tmp_path, occupied):
+    code = (
+        "import json, webbrowser, urllib.request, os, sys\n"
+        "def show(url):\n"
+        "    page = urllib.request.urlopen(url + '/api/v1/ready').status\n"
+        "    open('opened.json', 'w').write(json.dumps([url, page]))\n"
+        "webbrowser.open = show\n"
+        "from objectmap.cli import main\n"
+        f"main(['serve', '--open', '--port', '{occupied}'])\n"
+    )
+    env = {"OBJECTMAP_DATABASE_URL": "sqlite:///a.db", "OBJECTMAP_MEDIA_DIR": "media", "PATH": ""}
+    server = subprocess.Popen([sys.executable, "-c", code], cwd=tmp_path, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            if (tmp_path / "opened.json").exists() and (tmp_path / "opened.json").read_text():
+                break
+            time.sleep(0.2)
+        url, status = json.loads((tmp_path / "opened.json").read_text())
+        assert status == 200 and url != f"http://127.0.0.1:{occupied}"
+    finally:
+        server.terminate()
+        server.wait(10)
+
+
+def test_start_file_is_plain_ascii_with_windows_line_ends():
+    # cmd.exe читает файл в кодировке системы: кириллица внутри или конец строки LF ломают запуск.
+    raw = (PACKAGING / "start_objectmap.cmd").read_bytes()
+    raw.decode("ascii")
+    assert raw.count(b"\n") == raw.count(b"\r\n") > 10

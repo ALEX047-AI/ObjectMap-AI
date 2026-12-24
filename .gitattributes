@@ -1,0 +1,2 @@
+*.cmd -text
+packaging/windows/need_python.txt -text

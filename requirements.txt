@@ -1,0 +1,2 @@
+# Установка проекта: pip install -e .[scan,dev]  (точные проверенные версии — requirements.lock)
+-e .[scan]
