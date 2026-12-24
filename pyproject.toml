@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "objectmap-ai"
-version = "2.1.0b1"
+version = "2.2.0rc1"
 description = "ObjectMap AI: карта помещения, пространственная память предметов и навигация до ячейки"
 requires-python = ">=3.12"
 dependencies = [

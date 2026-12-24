@@ -94,6 +94,20 @@ def _open_when_ready(port: int) -> None:
         time.sleep(0.5)
 
 
+def _copy_today(settings: Settings) -> None:
+    try:
+        daily_backup(settings, date.today())
+    except (DomainError, OSError, sqlite3.Error) as exc:
+        print(f"Сделать копию базы сегодня не удалось: {exc}", flush=True)  # работать можно и без неё
+
+
+def _copy_every_day(settings: Settings) -> None:
+    """Программу могут неделями не закрывать."""
+    while True:
+        time.sleep(3600)
+        _copy_today(settings)
+
+
 def serve_and_open(settings: Settings, port: int) -> None:
     """Запуск для показа: свободный порт выбирается сам, страница открывается в браузере.
 
@@ -110,10 +124,8 @@ def serve_and_open(settings: Settings, port: int) -> None:
     if not port:
         raise SystemExit("Не нашлось свободного порта. Закройте другие запущенные программы и повторите")
     print(f"ObjectMap работает по адресу http://127.0.0.1:{port}\nЧтобы остановить программу, закройте это окно.", flush=True)
-    try:
-        daily_backup(settings, date.today())
-    except (DomainError, OSError, sqlite3.Error) as exc:
-        print(f"Сделать копию базы сегодня не удалось: {exc}", flush=True)  # работать можно и без неё
+    _copy_today(settings)  # до запуска: новая версия программы может обновить базу
+    Thread(target=_copy_every_day, args=(settings,), daemon=True).start()
     Thread(target=_open_when_ready, args=(port,), daemon=True).start()
     serve(settings, "127.0.0.1", port)
 

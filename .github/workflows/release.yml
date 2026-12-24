@@ -1,0 +1,45 @@
+# Запускает владелец: Actions → «Выпуск» → Run workflow. Получается черновик, его видно только владельцу.
+# Опубликовать черновик или удалить его владелец решает сам на странице Releases.
+name: Выпуск
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  iphone:
+    uses: ./.github/workflows/ios.yml
+  draft:
+    needs: iphone
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip wheel --no-deps -w dist .
+      - name: Приёмка готового пакета
+        run: |
+          python -m venv clean
+          clean/bin/pip install -q "$(ls dist/*.whl)[scan,vision]"
+          clean/bin/python scripts/acceptance.py --json dist/acceptance.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: ios-build
+      - name: Архив для запуска двойным щелчком
+        run: python scripts/start_kit.py dist/*.whl dist
+      - name: Черновик выпуска
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          awk '/^## /{n++} n==1' CHANGELOG.md > notes.md
+          gh release create "v$version" --draft --prerelease --target "$GITHUB_SHA" --title "ObjectMap AI $version" --notes-file notes.md \
+            dist/*.whl dist/*.zip dist/acceptance.json $(find ios-build -name "*.ipa")

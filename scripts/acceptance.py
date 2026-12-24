@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import platform
@@ -18,6 +19,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
+from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
@@ -25,12 +28,33 @@ from uuid import uuid4
 
 CLI = [sys.executable, "-c", "from objectmap.cli import main; main()"]
 
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # адрес своей сети не идёт через прокси
+
+
+def workbook(rows: list[list[str]]) -> bytes:
+    """Наименьшая настоящая книга XLSX с одним листом."""
+    main = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    cells = "".join("<row>" + "".join(f'<c t="inlineStr"><is><t>{v}</t></is></c>' for v in row) + "</row>" for row in rows)
+    files = {
+        "xl/workbook.xml": f'<workbook {main} xmlns:r="{office}"><sheets><sheet name="Лист1" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+        "xl/worksheets/sheet1.xml": f"<worksheet {main}><sheetData>{cells}</sheetData></worksheet>",
+    }
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as book:
+        for name, text in files.items():
+            book.writestr(name, text)
+    return buffer.getvalue()
+
 
 class Server:
     """Настоящий процесс objectmap serve на собственной папке данных."""
 
     def __init__(self, home: Path) -> None:
         self.home = home
+        self.port = 0
         self.env = {
             **os.environ,
             "OBJECTMAP_DATABASE_URL": f"sqlite:///{(home / 'data.db').as_posix()}",
@@ -44,12 +68,15 @@ class Server:
             raise RuntimeError(done.stderr.decode(errors="replace")[-800:])
 
     def start(self) -> None:
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
-        self.url = f"http://127.0.0.1:{port}"
+        if not self.port:  # после перезапуска порт прежний, иначе телефон не найдёт компьютер
+            with socket.socket() as probe:
+                probe.bind(("127.0.0.1", 0))
+                self.port = probe.getsockname()[1]
+        self.url = f"http://127.0.0.1:{self.port}"
         self.log = open(self.home / "server.log", "ab")  # noqa: SIM115
-        self.process = subprocess.Popen([*CLI, "serve", "--port", str(port)], cwd=self.home, env=self.env, stdout=self.log, stderr=self.log)
+        self.process = subprocess.Popen(
+            [*CLI, "serve", "--port", str(self.port)], cwd=self.home, env=self.env, stdout=self.log, stderr=self.log
+        )
         for _ in range(120):
             try:
                 self.get("/api/v1/ready")
@@ -67,8 +94,9 @@ class Server:
             self.log.close()
             self.process = None
 
-    def send(self, path: str, body: bytes | None = None, kind: str = "application/json") -> bytes:
-        request = urllib.request.Request(self.url + path, data=body, headers={"Content-Type": kind} if body is not None else {})
+    def send(self, path: str, body: bytes | None = None, kind: str = "application/json", method: str | None = None) -> bytes:
+        headers = {"Content-Type": kind} if body is not None else {}
+        request = urllib.request.Request(self.url + path, data=body, headers=headers, method=method)
         with urllib.request.urlopen(request, timeout=30) as response:
             return bytes(response.read())
 
@@ -147,6 +175,9 @@ class Acceptance:
         read = server.upload(f"/api/v1/spaces/{sid}/scan", label)
         self.check("Своя метка прочитана", len(read["labels"]) == 1 and product in json.dumps(read), [x["text"] for x in read["labels"]])
 
+        self.table(server, sid)
+        phone = self.phone(server, map_id, entrance, product)
+
         node: dict[str, Any] = {"id": None}
         for code in ("R1", "S1", "L1", "C1"):
             node = next(e for e in entities if e["code"] == code and (e["kind"] == "rack" or e["parent_id"] == node["id"]))
@@ -163,6 +194,12 @@ class Acceptance:
         server.cli("backup", str(home / "копия.zip"))
         server.start()
         self.check("После перезапуска данные на месте", route()[1] == "R1/S1/L1/C1", route())
+        archive = zipfile.ZipFile(io.BytesIO(server.send("/api/v1/backup")))
+        self.check("Копия скачивается из программы", archive.testzip() is None, archive.namelist()[:3])
+        spaces = phone("/api/v1/spaces")["items"]
+        self.check("Телефон работает и после перезапуска компьютера", len(spaces) >= 3, len(spaces))
+        server.send(f"/api/v1/phone/devices/{server.get('/api/v1/phone')['devices'][0]['id']}", method="DELETE")
+        self.check("Отключённый телефон не пускают", phone("/api/v1/spaces") == 401, phone("/api/v1/spaces"))
 
         other = home / "восстановление"
         other.mkdir()
@@ -173,6 +210,39 @@ class Acceptance:
             self.check("Копия восстанавливается в новую папку", route(restored)[1] == "R1/S1/L1/C1", route(restored))
         finally:
             restored.stop()
+
+    def table(self, server: Server, sid: str) -> None:
+        """Книга Excel читается и загружается: новый предмет встаёт на свою полку."""
+        rows = [["Артикул", "Наименование", "Кол-во", "Ячейка"], ["X-900", "Рулетка 5 м", "3", "R1/S1/L1/C1"]]
+        text = server.upload(f"/api/v1/spaces/{sid}/table", workbook(rows))["text"]
+        result = server.post(f"/api/v1/spaces/{sid}/import.csv", {"text": text, "dry_run": False})
+        places = server.get("/api/v1/search", space_id=sid, q="X-900")["items"][0]["placements"]
+        got = [(p["address"]["text"], p["quantity"]) for p in places]
+        self.check("Таблица Excel загружена", got == [("R1/S1/L1/C1", 3)] and not result["errors"], got)
+
+    def phone(self, server: Server, map_id: str, entrance: str, product: str) -> Callable[..., Any]:
+        """Телефон подключается к адресу компьютера в сети по коду. Возвращает его запрос: ответ или номер отказа."""
+        url = server.post("/api/v1/phone/enable", {})["url"]
+        key = {"token": ""}
+
+        def ask(path: str, body: dict[str, Any] | None = None) -> Any:
+            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key['token']}"}
+            data = None if body is None else json.dumps(body).encode()
+            try:
+                with DIRECT.open(urllib.request.Request(url + path, data, headers), timeout=30) as response:
+                    return json.loads(response.read())
+            except urllib.error.HTTPError as error:
+                return error.code
+
+        self.check("Без кода телефон ничего не видит", ask("/api/v1/spaces") == 401, ask("/api/v1/spaces"))
+        code = server.post("/api/v1/phone/invitations", {})["code"]
+        key["token"] = ask("/api/v1/phone/claim", {"code": code, "device": "Приёмка"})["token"]
+        plan = ask("/api/v1/routes/plan", {"map_version_id": map_id, "start_node_id": entrance, "product_id": product})
+        self.check("Телефон подключён по коду и строит путь", plan["total_distance_m"] == 8.0, plan["total_distance_m"])
+        again = ask("/api/v1/phone/claim", {"code": code, "device": "Чужой"})
+        self.check("Код второй раз не подходит", isinstance(again, int), again)
+        self.check("Выдать новый код с телефона нельзя", ask("/api/v1/phone/invitations", {}) == 403, ask("/api/v1/phone/invitations", {}))
+        return ask
 
 
 def main() -> int:

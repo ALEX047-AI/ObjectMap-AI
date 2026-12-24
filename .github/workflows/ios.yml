@@ -3,6 +3,7 @@ on:
   push:
     paths: [ios/**, frontend/**, src/**, .github/workflows/ios.yml]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:

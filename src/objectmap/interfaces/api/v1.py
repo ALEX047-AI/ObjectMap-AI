@@ -101,8 +101,8 @@ def phone_state(ctx: C) -> dict[str, Any]:
 
 @router.post("/phone/enable", tags=["Телефон"])
 def phone_enable(ctx: C, request: Request, body: s.PhoneEnable) -> dict[str, Any]:
-    port = ctx.services.settings.port or (request.scope.get("server") or ("", 8000))[1] or 8000
-    return phone.enable(ctx, request.app, port, body.address)
+    port = ctx.services.settings.port or (request.scope.get("server") or ("", 0))[1] or 0
+    return phone.enable(ctx, request.app, port if port >= 1024 else 8000, body.address)  # порты до 1024 обычной программе закрыты
 
 
 @router.post("/phone/disable", tags=["Телефон"])
