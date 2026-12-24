@@ -49,18 +49,29 @@ class _NamedAddresses:
 _named = _NamedAddresses()
 
 
-def private_addresses() -> list[str]:
-    """Частные адреса IPv4 этого компьютера; первым идёт тот, через который идёт связь."""
-    found: list[str] = []
+OUTSIDE = ("192.0.2.1", 9)  # адрес для документации: соединение UDP ничего не отправляет, система только выбирает путь
+
+
+def _way_out(source: str = "") -> str:
+    """С какого адреса компьютер выходит наружу; с заданного адреса пути может и не быть."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
         try:
-            # Соединение UDP ничего не отправляет: система только выбирает подходящий адрес.
-            probe.connect(("192.0.2.1", 9))
-            found.append(probe.getsockname()[0])
+            if source:
+                probe.bind((source, 0))
+            probe.connect(OUTSIDE)
+            return str(probe.getsockname()[0])
         except OSError:
-            pass
-    found += _named.get()
-    return [a for a in dict.fromkeys(found) if _is_home(a)]
+            return ""
+
+
+def private_addresses() -> list[str]:
+    """Частные адреса IPv4 этого компьютера, первым самый вероятный адрес домашней сети.
+
+    Виртуальные сети Windows (WSL, Hyper-V, VirtualBox) телефону не видны. У них нет выхода наружу, поэтому они идут последними.
+    """
+    main = _way_out()
+    found = [a for a in dict.fromkeys([main, *_named.get()]) if a and _is_home(a)]
+    return sorted(found, key=lambda a: (a != main, not _way_out(a)))
 
 
 def _is_home(address: str) -> bool:

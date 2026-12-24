@@ -55,7 +55,7 @@ export function PhoneDialog({ onClose }: { onClose: () => void }) {
     renew()
     const timer = setInterval(renew, 9 * 60_000) // код живёт десять минут
     return () => ((alive = false), clearInterval(timer))
-  }, [active, role, invite])
+  }, [active, role, invite, state?.url])
 
   const act = async (work: () => Promise<PhoneState | null>) => {
     setBusy(true)
@@ -97,6 +97,22 @@ export function PhoneDialog({ onClose }: { onClose: () => void }) {
             </ol>
           </div>
           <p className="muted">Код действует 10 минут и один раз. Для следующего телефона <button type="button" className="link" onClick={() => invite(role).catch(setError)}>создайте новый</button>.</p>
+          <details className="more">
+            <summary>Телефон не открывает страницу</summary>
+            <ul className="plain">
+              <li>Проверьте, что телефон в той же сети Wi-Fi. Гостевая сеть обычно не подходит.</li>
+              <li>Windows могла запретить доступ. В параметрах Wi-Fi выберите для своей домашней сети тип «Частная».</li>
+              {state!.addresses.length > 1 && (
+                <li>
+                  <label>У компьютера несколько адресов, попробуйте другой:{' '}
+                    <select value={new URL(state!.url).hostname} disabled={busy} onChange={(e) => { const address = e.target.value; void act(() => api.post<PhoneState>('/phone/enable', { address })) }}>
+                      {state!.addresses.map((a) => <option key={a}>{a}</option>)}
+                    </select>
+                  </label>
+                </li>
+              )}
+            </ul>
+          </details>
         </>
       )}
       {state && state.devices.length > 0 && (

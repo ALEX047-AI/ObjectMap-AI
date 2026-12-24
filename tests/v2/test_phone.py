@@ -175,3 +175,20 @@ def test_slow_name_lookup_does_not_hold_the_screen(monkeypatch):
     lan.private_addresses()
     lan.private_addresses()
     assert time.monotonic() - started < 2
+
+
+def test_virtual_networks_come_last(monkeypatch):
+    """Так было на компьютере владельца: наружу ведёт VPN, а первым по имени стоит адрес WSL."""
+    monkeypatch.setattr(lan._named, "get", lambda: ["172.24.224.1", "192.168.1.206", "100.78.126.121", "192.168.1.185"])
+    monkeypatch.setattr(lan, "_way_out", lambda source="": "" if source == "172.24.224.1" else source or "100.78.126.121")
+    assert lan.private_addresses() == ["192.168.1.206", "192.168.1.185", "172.24.224.1"]
+
+
+def test_another_address_can_be_chosen(client, home, monkeypatch):
+    for place in ("objectmap.infrastructure.lan", "objectmap.application.phone"):
+        monkeypatch.setattr(f"{place}.private_addresses", lambda: [HOME, "127.0.0.3"])
+    client.post("/api/v1/phone/enable", json={})
+    moved = client.post("/api/v1/phone/enable", json={"address": "127.0.0.3"}).json()
+    assert moved["url"].startswith("http://127.0.0.3:")
+    pair(client)
+    assert code_of(client.post("/api/v1/phone/enable", json={"address": "8.8.8.8"})) == "ADDRESS_UNKNOWN"
