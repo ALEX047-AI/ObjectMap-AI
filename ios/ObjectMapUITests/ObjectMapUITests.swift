@@ -79,7 +79,8 @@ final class ObjectMapUITests: XCTestCase {
         let item = page.buttons.containing(NSPredicate(format: "label CONTAINS 'P-014'")).firstMatch
         try see(item)
         item.tap()
-        try see(page.staticTexts["8 м"].firstMatch)
+        let distance = page.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "8\\p{Z}м")).firstMatch // пробел неразрывный
+        try see(distance)
         shot("3-путь")
     }
 
