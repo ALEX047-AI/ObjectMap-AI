@@ -64,3 +64,30 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
+  package:
+    name: Готовый пакет (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: pip wheel --no-deps -w dist .
+      - name: Установка в чистую среду и приёмка
+        shell: bash
+        run: |
+          python -m venv clean
+          python=$(ls clean/bin/python clean/Scripts/python.exe 2>/dev/null | head -1)
+          "$python" -m pip install -q "$(ls dist/*.whl)[scan,vision]"
+          "$python" scripts/acceptance.py
