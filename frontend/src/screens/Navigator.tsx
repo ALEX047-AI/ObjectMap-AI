@@ -67,6 +67,7 @@ export function Navigator() {
   const from = start ? writeStart(start) : ''
   useEffect(() => {
     const [path, text] = location.hash.split('?')
+    if ((path!.split('/')[2] || 'navigator') !== 'navigator') return // адрес уже сменился на другой раздел, чужие параметры не трогать
     const next = new URLSearchParams(text)
     const kept = { q: query, product: productId, place: placementId, from, walk: profileId === 'walking' ? '' : profileId, list: list?.length ? list.join() : '', go: collecting ? '1' : '' }
     for (const [key, value] of Object.entries(kept)) {

@@ -88,6 +88,7 @@ jobs:
         shell: bash
         run: |
           python -m venv clean
-          python=$(ls clean/bin/python clean/Scripts/python.exe 2>/dev/null | head -1)
+          python=clean/bin/python
+          if [ ! -e "$python" ]; then python=clean/Scripts/python.exe; fi
           "$python" -m pip install -q "$(ls dist/*.whl)[scan,vision]"
           "$python" scripts/acceptance.py

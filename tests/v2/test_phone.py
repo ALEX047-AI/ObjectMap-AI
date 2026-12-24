@@ -169,7 +169,7 @@ def test_only_private_addresses_are_offered():
 
 
 def test_slow_name_lookup_does_not_hold_the_screen(monkeypatch):
-    monkeypatch.setattr(lan.socket, "gethostbyname_ex", lambda _: time.sleep(5))
+    monkeypatch.setattr(lan.socket, "gethostbyname_ex", lambda _: time.sleep(5) or ("", [], []))
     monkeypatch.setattr(lan, "_named", lan._NamedAddresses())
     started = time.monotonic()
     lan.private_addresses()
