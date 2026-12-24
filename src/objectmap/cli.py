@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import shutil
 import socket
@@ -178,6 +179,9 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")  # вывод в файл на нерусской Windows не должен останавливать программу
     args = _parser().parse_args(argv)
     settings = Settings.from_env()
     if args.command == "serve":

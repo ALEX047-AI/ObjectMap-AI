@@ -1,6 +1,7 @@
 """Запуск одной командой: занятый порт, готовность, открытие страницы."""
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -51,18 +52,28 @@ def test_real_server_opens_the_browser_after_it_is_ready(tmp_path, occupied):
         "from objectmap.cli import main\n"
         f"main(['serve', '--open', '--port', '{occupied}'])\n"
     )
-    env = {"OBJECTMAP_DATABASE_URL": "sqlite:///a.db", "OBJECTMAP_MEDIA_DIR": "media", "PATH": ""}
-    server = subprocess.Popen([sys.executable, "-c", code], cwd=tmp_path, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # Кодировка нерусской Windows: сообщения на русском в ней не представимы
+    env = {
+        **os.environ,
+        "PYTHONUTF8": "0",
+        "PYTHONIOENCODING": "cp1252",
+        "OBJECTMAP_DATABASE_URL": "sqlite:///a.db",
+        "OBJECTMAP_MEDIA_DIR": "media",
+    }
+    log = (tmp_path / "server.log").open("wb")
+    server = subprocess.Popen([sys.executable, "-c", code], cwd=tmp_path, env=env, stdout=log, stderr=log)
     try:
         for _ in range(100):
             if (tmp_path / "opened.json").exists() and (tmp_path / "opened.json").read_text():
                 break
             time.sleep(0.2)
+        assert (tmp_path / "opened.json").exists(), (tmp_path / "server.log").read_text("cp1252", "replace")
         url, status = json.loads((tmp_path / "opened.json").read_text())
         assert status == 200 and url != f"http://127.0.0.1:{occupied}"
     finally:
         server.terminate()
         server.wait(10)
+        log.close()
 
 
 def test_start_file_is_plain_ascii_with_windows_line_ends():
