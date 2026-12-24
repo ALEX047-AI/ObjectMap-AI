@@ -41,7 +41,7 @@ jobs:
       - name: Снимки экрана
         if: always()
         working-directory: ios
-        run: mkdir -p shots && xcrun xcresulttool export attachments --path result.xcresult --output-path shots
+        run: xcrun xcresulttool get test-results summary --path result.xcresult; mkdir -p shots && xcrun xcresulttool export attachments --path result.xcresult --output-path shots
       - name: Сборка для телефона без подписи
         working-directory: ios
         run: |

@@ -28,50 +28,73 @@ final class ObjectMapUITests: XCTestCase {
         return try XCTUnwrap((JSONSerialization.jsonObject(with: data) as? [String: Any])?["code"] as? String)
     }
 
-    @MainActor private func connect(_ code: String) {
+    /// Первое появление клавиатуры на холодном симуляторе занимает минуты, и набранное раньше теряется.
+    @MainActor private func enter(_ text: String, into field: XCUIElement) throws {
+        try see(field)
+        for _ in 1...3 {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 120)
+            let old = field.value as? String ?? ""
+            let erase = old == field.placeholderValue ? 0 : old.count
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: erase) + text)
+            if field.value as? String == text { return }
+        }
+        XCTFail("Текст «\(text)» не введён, в поле: \(field.value ?? "")")
+        throw Stop()
+    }
+
+    private struct Stop: Error {}
+
+    /// В асинхронных тестах continueAfterFailure не останавливает проверку, поэтому останавливает исключение.
+    @MainActor private func see(_ element: XCUIElement, _ timeout: TimeInterval = 30) throws {
+        if element.waitForExistence(timeout: timeout) { return }
+        XCTFail("Не появилось: \(element)")
+        throw Stop()
+    }
+
+    @MainActor private var space: XCUIElement {
+        app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS 'Технический склад'")).firstMatch
+    }
+
+    @MainActor private func connect(_ code: String) throws {
         let address = app.textFields["address"]
         if !address.waitForExistence(timeout: 3) { app.buttons["Ввести адрес и код"].tap() }
-        XCTAssertTrue(address.waitForExistence(timeout: 5))
-        address.tap()
-        address.typeText(phoneURL.replacingOccurrences(of: "http://", with: ""))
-        app.textFields["code"].tap()
-        app.textFields["code"].typeText(code)
+        try enter(phoneURL.replacingOccurrences(of: "http://", with: ""), into: address)
+        try enter(code, into: app.textFields["code"])
         app.buttons["Подключить"].tap()
     }
 
-    @MainActor private func openRoute() {
+    @MainActor private func openRoute() throws {
         let page = app.webViews
-        let space = page.buttons.containing(NSPredicate(format: "label CONTAINS 'Технический склад'")).firstMatch
-        XCTAssertTrue(space.waitForExistence(timeout: 30))
+        try see(space)
         Thread.sleep(forTimeInterval: 2) // картинки
         shot("1-помещения")
         space.tap()
         let search = page.searchFields.firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 15))
+        try see(search)
         Thread.sleep(forTimeInterval: 3) // картинки
         shot("2-поиск")
         search.tap()
         search.typeText("P-014")
         let item = page.buttons.containing(NSPredicate(format: "label CONTAINS 'P-014'")).firstMatch
-        XCTAssertTrue(item.waitForExistence(timeout: 15))
+        try see(item)
         item.tap()
-        XCTAssertTrue(page.staticTexts["8 м"].firstMatch.waitForExistence(timeout: 15))
+        try see(page.staticTexts["8 м"].firstMatch)
         shot("3-путь")
     }
 
     @MainActor func testPairFindAndRemember() async throws {
         app.launchArguments = ["-reset"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["ObjectMap"].waitForExistence(timeout: 10))
+        try see(app.staticTexts["ObjectMap"])
         shot("0-подключение")
-        connect(try await invitation())
-        openRoute()
+        try connect(try await invitation())
+        try openRoute()
         // После перезапуска код больше не нужен
         app.terminate()
         app.launchArguments = []
         app.launch()
-        let space = app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS 'Технический склад'")).firstMatch
-        XCTAssertTrue(space.waitForExistence(timeout: 30))
+        try see(space)
     }
 
     @MainActor func testSilentComputerIsExplained() async throws {
@@ -79,21 +102,16 @@ final class ObjectMapUITests: XCTestCase {
         app.launch()
         app.buttons["Ввести адрес и код"].tap()
         let address = app.textFields["address"]
-        XCTAssertTrue(address.waitForExistence(timeout: 5))
-        address.tap()
-        address.typeText("example.com")
-        app.textFields["code"].tap()
-        app.textFields["code"].typeText("ABCD2345")
+        try enter("example.com", into: address)
+        try enter("ABCD2345", into: app.textFields["code"])
         app.buttons["Подключить"].tap()
-        XCTAssertTrue(app.staticTexts["problem"].waitForExistence(timeout: 5))
-        address.tap()
-        address.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 11) + "127.0.0.1:8999")
+        try see(app.staticTexts["problem"])
+        try enter("127.0.0.1:8999", into: address)
         app.buttons["Подключить"].tap()
-        XCTAssertTrue(app.staticTexts["Компьютер не отвечает"].waitForExistence(timeout: 20))
+        try see(app.staticTexts["Компьютер не отвечает"])
         shot("4-нет-связи")
         app.buttons["Подключить заново"].tap()
-        connect(try await invitation())
-        let space = app.webViews.buttons.containing(NSPredicate(format: "label CONTAINS 'Технический склад'")).firstMatch
-        XCTAssertTrue(space.waitForExistence(timeout: 30))
+        try connect(try await invitation())
+        try see(space)
     }
 }

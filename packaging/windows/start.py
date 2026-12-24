@@ -24,7 +24,7 @@ def install(wheel: Path) -> Path:
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
     if python.exists() and MARK.exists() and MARK.read_text(encoding="utf-8") == digest:
         return python
-    print("Первый запуск: устанавливаю программу в папку program. Нужен интернет, обычно хватает двух минут.", flush=True)
+    print("Первый запуск: устанавливаю программу в папку program. Нужен интернет, занимает несколько минут, на медленном диске дольше.", flush=True)
     MARK.unlink(missing_ok=True)
     venv.create(PROGRAM, with_pip=True, clear=False)
     pip = [str(python), "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]

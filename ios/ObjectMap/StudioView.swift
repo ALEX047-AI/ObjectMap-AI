@@ -28,7 +28,7 @@ struct StudioView: View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: "wifi.exclamationmark").font(.system(size: 44)).accessibilityHidden(true)
             Text("Компьютер не отвечает").font(.title.bold())
-            Text("Проверьте, что ObjectMap запущен на компьютере, а телефон в той же сети Wi-Fi.")
+            Text("Проверьте, что ObjectMap запущен на компьютере, а телефон в той же сети Wi-Fi.").fixedSize(horizontal: false, vertical: true)
             Text("\(address.host() ?? "")\(address.port.map { ":\($0)" } ?? ""). \(reason)").font(.footnote).foregroundStyle(.secondary)
             Button { retry() } label: { Text("Повторить").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent)
             Button { repairing = true } label: { Text("Подключить заново").frame(maxWidth: .infinity) }.buttonStyle(.bordered)

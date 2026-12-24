@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { freshSpace, watchErrors } from './helpers'
+import { freshSpace, search, watchErrors } from './helpers'
 
 const open = async (page: Page, request: APIRequestContext, name: string) => {
   const space = await freshSpace(request, name)
@@ -27,10 +27,10 @@ test('сбор по списку: порядок, шаг за шагом, обн
   const errors = watchErrors(page)
   const space = await open(page, request, 'Сбор')
   await page.getByRole('button', { name: 'Собрать список' }).click()
-  const search = page.getByLabel('Поиск предмета')
   for (const [text, code] of [['P-014', /P-014/], ['F-101', /F-101/], ['E-205', /E-205/]] as const) {
-    await search.fill(text)
+    await search(page, text)
     await page.getByRole('button', { name: code }).click()
+    await expect(page.getByRole('button', { name: code })).toHaveAttribute('aria-pressed', 'true')
   }
   await page.getByRole('button', { name: 'Построить обход: 3 предмета' }).click()
   const stops = page.getByRole('list', { name: 'Остановки' }).locator('> li')
