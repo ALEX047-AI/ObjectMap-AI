@@ -84,3 +84,32 @@ def test_web_decoder_agrees_with_the_library(ask):
 def test_browser_backup_is_complete(ask):
     status, archive = ask("GET", "/backup")
     assert status == 200 and archive.startswith(b"PK")
+
+
+def test_copy_replaces_everything_and_a_foreign_file_changes_nothing(tmp_path, monkeypatch):
+    if os.environ.get("OBJECTMAP_TEST_PG"):
+        pytest.skip("сайт хранит данные только в SQLite")
+    monkeypatch.setattr(anyio.to_thread, "run_sync", anyio.to_thread.run_sync)
+    with asyncio.Runner() as runner:
+
+        def names(site):
+            return {s["name"] for s in json.loads(runner.run(site.request("GET", "/api/v1/spaces", "", [], b""))[2])["items"]}
+
+        def create(site, name):
+            body = json.dumps({"name": name, "profile": "workshop"}).encode()
+            assert runner.run(site.request("POST", "/api/v1/spaces", "", [["Content-Type", "application/json"]], body))[0] == 201
+
+        (tmp_path / "site").mkdir()
+        site = BrowserApp(str(tmp_path / "site"))
+        runner.run(site.start())
+        create(site, "Из копии")
+        copy = runner.run(site.request("GET", "/api/v1/backup", "", [], b""))[2]
+        create(site, "Лишнее")
+        assert "не похож" in runner.run(site.bring_back(b"PK, but not a zip"))
+        assert {"Из копии", "Лишнее"} <= names(site)
+        assert runner.run(site.bring_back(memoryview(copy))) == ""
+        again = BrowserApp(str(tmp_path / "site"))
+        runner.run(again.start())
+        assert "Из копии" in names(again)
+        assert "Лишнее" not in names(again)
+        runner.run(again.stop())

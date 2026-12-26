@@ -51,7 +51,7 @@ export async function startEngine(onProgress: Listener): Promise<void> {
 }
 
 /** Тот же договор, что у fetch: адрес, заголовки, тело и Response в ответ. */
-export async function ask(path: string, init: { method: string; headers: Record<string, string>; body?: string | FormData; signal?: AbortSignal }): Promise<Response> {
+export async function ask(path: string, init: { method: string; headers: Record<string, string>; body?: string | FormData | Blob; signal?: AbortSignal }): Promise<Response> {
   const abort = () => new DOMException('Запрос отменён', 'AbortError')
   if (init.signal?.aborted) throw abort()
   const packed = new Request('http://localhost/', { method: 'POST', body: init.body ?? '' })
@@ -66,6 +66,14 @@ export async function ask(path: string, init: { method: string; headers: Record<
     worker!.postMessage(question, [body])
   })
   return new Response([204, 304].includes(answer.status) ? null : answer.body, { status: answer.status, headers: answer.headers })
+}
+
+/** Заменить всё в этом браузере содержимым копии, сделанной сайтом или программой. */
+export async function bringBack(file: Blob): Promise<void> {
+  const answer = await ask('/copy', { method: 'PUT', headers: {}, body: file })
+  if (!answer.ok) throw new Error((await answer.json()).error.message)
+  location.hash = ''
+  location.reload()
 }
 
 /** Удалить всё, что сайт сохранил в этом браузере, и начать с примеров. */

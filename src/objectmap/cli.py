@@ -3,21 +3,17 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import io
 import json
-import shutil
 import socket
 import sqlite3
 import sys
-import tempfile
 import time
 import webbrowser
-import zipfile
 from contextlib import closing
 from dataclasses import replace
 from datetime import date
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from threading import Thread
 from urllib.request import urlopen
 
@@ -28,8 +24,8 @@ from .application.context import SYSTEM, Services
 from .application.demo_data import seed
 from .application.legacy_import import import_legacy
 from .config import Settings
-from .domain.errors import DomainError
-from .infrastructure.backup import daily_backup, sqlite_path, write_backup
+from .domain.errors import DomainError, Invalid
+from .infrastructure.backup import daily_backup, sqlite_path, unpack_backup, write_backup
 from .infrastructure.db import User
 
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -46,28 +42,12 @@ def restore(settings: Settings, source: Path) -> None:
     database = sqlite_path(settings)
     if database.exists() or (settings.media_dir.is_dir() and any(settings.media_dir.iterdir())):
         raise SystemExit("База или каталог медиа уже существуют. Укажите новые OBJECTMAP_DATABASE_URL и OBJECTMAP_MEDIA_DIR")
-    with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(source) as archive:
-        manifest = json.loads(archive.read("manifest.json"))
-        if manifest.get("format") != "objectmap-backup" or manifest.get("version") != 1:
-            raise SystemExit("Это не резервная копия ObjectMap")
-        staged = {}
-        for name, digest in manifest["files"].items():
-            inner = PurePosixPath(name)
-            if name != "database.sqlite3" and (
-                len(inner.parts) != 2 or inner.parts[0] != "media" or inner.name in ("..", ".") or "\\" in name
-            ):
-                raise SystemExit(f"Недопустимое имя в архиве: {name}")
-            staged[name] = Path(folder) / inner.name
-            with archive.open(name) as packed, staged[name].open("wb") as unpacked:
-                shutil.copyfileobj(packed, unpacked)
-            if hashlib.sha256(staged[name].read_bytes()).hexdigest() != digest:
-                raise SystemExit(f"Контрольная сумма не совпала: {name}")
-        database.parent.mkdir(parents=True, exist_ok=True)
-        settings.media_dir.mkdir(parents=True, exist_ok=True)
-        for name, path in staged.items():
-            shutil.copyfile(path, database if name == "database.sqlite3" else settings.media_dir / path.name)
+    try:
+        count = unpack_backup(settings, source)
+    except Invalid as exc:
+        raise SystemExit(exc.message) from None
     _services(settings).db.close()
-    print(f"Восстановлено: {database}, медиафайлов: {len(staged) - 1}")
+    print(f"Восстановлено: {database}, медиафайлов: {count}")
 
 
 def _health(port: int) -> dict[str, object] | None:

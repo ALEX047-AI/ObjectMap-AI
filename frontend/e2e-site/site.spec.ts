@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { watchErrors } from '../e2e/helpers'
 
@@ -100,6 +101,34 @@ test('вторая вкладка не портит данные первой, �
   expect((await file).suggestedFilename()).toBe('objectmap-copy.zip')
   await expect(page.getByText('Работает внутри этой вкладки, без сервера')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Телефон' })).toHaveCount(0)
+})
+
+test('копия возвращает прежние помещения, а чужой файл ничего не меняет', async ({ page }) => {
+  const settings = async () => {
+    await page.getByRole('navigation').getByRole('button', { name: 'Настройки' }).click()
+    await page.getByText('Вернуть копию').click()
+  }
+  await open(page)
+  await settings()
+  await page.getByLabel('Файл копии').setInputFiles({ name: 'чужой.zip', mimeType: 'application/zip', buffer: Buffer.from('не архив') })
+  await expect(page.getByRole('alert').filter({ hasText: 'не похож на копию' })).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Скачать копию всех помещений' }).click()
+  const copy = await (await download).path()
+
+  await page.goto('./#/')
+  await page.getByRole('button', { name: 'Новое помещение' }).first().click()
+  await page.getByLabel('Название').fill('Лишняя комната')
+  await page.getByRole('button', { name: 'Создать' }).click()
+  await expect(page.getByText('Лишняя комната').first()).toBeAttached()
+
+  await settings()
+  await page.getByLabel('Файл копии').setInputFiles({ name: 'objectmap-copy.zip', mimeType: 'application/zip', buffer: await readFile(copy) })
+  await expect(page.getByRole('button', { name: /Технический склад/ }).first()).toBeVisible()
+  await expect(page.getByText('Лишняя комната')).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Технический склад/ }).first()).toBeVisible()
+  await expect(page.getByText('Лишняя комната')).toHaveCount(0)
 })
 
 test('без интернета сайт открывается со второго раза', async ({ page, context }, info) => {

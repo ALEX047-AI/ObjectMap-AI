@@ -25,9 +25,3 @@ playwright-report/
 .mypy_cache/
 frontend/e2e/results/
 frontend/e2e/shots/
-ios/out/
-ios/Payload/
-ios/shots/
-ios/*.xcresult
-ios/*.ipa
-xcuserdata/

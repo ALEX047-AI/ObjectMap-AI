@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../app-context'
 import { api, download, useLoad } from '../lib/api'
-import { forget, SITE } from '../lib/engine'
+import { bringBack, forget, SITE } from '../lib/engine'
 import { when } from '../lib/format'
 import type { Capability, Profile } from '../lib/types'
 import { ErrorNote, Field, Note } from '../ui'
@@ -71,6 +71,13 @@ export function Settings() {
                 ? <p className="muted">Вся база вместе с фотографиями. Сайт хранит данные только в этом браузере: если очистить его данные, вернуть их поможет копия.</p>
                 : <p className="muted">Вся база вместе с фотографиями. Каждый день программа сама сохраняет такую копию в папку backups рядом с базой и хранит семь последних.</p>}
             </>
+          )}
+          {SITE && (
+            <details className="more">
+              <summary>Вернуть копию</summary>
+              <p>Помещения, фотографии и история в этом браузере заменятся содержимым копии. Подойдёт и копия из программы для Windows.</p>
+              <label>Файл копии<input type="file" accept=".zip,application/zip" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; if (file) void attempt(() => bringBack(file)) }} /></label>
+            </details>
           )}
           {SITE && (
             <details className="more">

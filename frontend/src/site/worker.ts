@@ -17,12 +17,14 @@ export type FromWorker =
 interface Engine {
   start(): Promise<void>
   settle(): void
+  bring_back(archive: unknown): Promise<string>
   use_labels(read: unknown, write: unknown, version: string): void
   use_vision(): void
   request(method: string, path: string, query: string, headers: unknown, body: unknown): Promise<PyProxy>
 }
 
 const PACKAGES = '/packages'
+const COPY = '/api/v1/copy' // возврат копии есть только на сайте: у программы это делает запуск с файлом
 // Ответ этих запросов зависит от OpenCV, она догружается после первого экрана.
 const needsVision = (q: Question) => /\/(capabilities|recognise)$/.test(q.path) || (q.method === 'POST' && /\/observations$/.test(q.path))
 const post = (message: FromWorker, transfer: Transferable[] = []) => self.postMessage(message, { transfer })
@@ -113,14 +115,26 @@ async function start({ base, folder }: Setup) {
   }).catch((e: unknown) => console.error('OpenCV не загрузилась', e)) // раздел честно ответит, что узнавания нет
 }
 
-async function save() {
-  engine.settle()
+async function save(settle = true) {
+  if (settle) engine.settle()
   await sync(false)
+}
+
+/** Отказ в том же виде, в котором его присылает программа. */
+function refuse(id: number, status: number, code: string, message: string) {
+  const body = new TextEncoder().encode(JSON.stringify({ error: { code, message, request_id: '' } })).buffer
+  post({ type: 'answer', id, status, headers: [['content-type', 'application/json']], body })
 }
 
 async function serve(q: Question) {
   if (needsVision(q)) await vision
   if (cancelled.delete(q.id)) return
+  if (q.path === COPY) {
+    const problem = await engine.bring_back(python.toPy(new Uint8Array(q.body)))
+    if (problem) return refuse(q.id, 422, 'BACKUP', problem)
+    await save(false)
+    return post({ type: 'answer', id: q.id, status: 204, headers: [], body: new ArrayBuffer(0) })
+  }
   const result = await engine.request(q.method, q.path, q.query, python.toPy(q.headers), python.toPy(new Uint8Array(q.body)))
   const [status, headers, body] = result.toJs() as [number, [string, string][], Uint8Array]
   result.destroy()
@@ -128,9 +142,7 @@ async function serve(q: Question) {
     try {
       await save()
     } catch {
-      const text = JSON.stringify({ error: { code: 'STORAGE', message: 'Браузер не сохранил изменения. Освободите место или откройте сайт не в частном окне', request_id: '' } })
-      const failed = new TextEncoder().encode(text).buffer
-      return post({ type: 'answer', id: q.id, status: 507, headers: [['content-type', 'application/json']], body: failed })
+      return refuse(q.id, 507, 'STORAGE', 'Браузер не сохранил изменения. Освободите место или откройте сайт не в частном окне')
     }
   }
   const own = body.slice().buffer

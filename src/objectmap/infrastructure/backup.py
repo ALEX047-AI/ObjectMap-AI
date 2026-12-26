@@ -5,17 +5,18 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import sqlite3
 import tempfile
 import zipfile
 from contextlib import closing
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from sqlalchemy.engine import make_url
 
 from ..config import Settings
-from ..domain.errors import Conflict, Unavailable
+from ..domain.errors import Conflict, Invalid, Unavailable
 from .db import utcnow
 
 KEEP_DAILY = 7
@@ -54,6 +55,32 @@ def write_backup(settings: Settings, target: Path) -> int:
                 archive.write(path, name)
     part.replace(target)  # недописанная копия никогда не выглядит готовой
     return len(files)
+
+
+def unpack_backup(settings: Settings, source: Path) -> int:
+    """Разложить копию в пустое место, проверив каждый файл. Возвращает число изображений."""
+    database = sqlite_path(settings)
+    with tempfile.TemporaryDirectory() as folder, zipfile.ZipFile(source) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+        if manifest.get("format") != "objectmap-backup" or manifest.get("version") != 1:
+            raise Invalid("BACKUP_FORMAT", "Это не резервная копия ObjectMap")
+        staged = {}
+        for name, digest in manifest["files"].items():
+            inner = PurePosixPath(name)
+            if name != "database.sqlite3" and (
+                len(inner.parts) != 2 or inner.parts[0] != "media" or inner.name in ("..", ".") or "\\" in name
+            ):
+                raise Invalid("BACKUP_NAME", f"Недопустимое имя в архиве: {name}")
+            staged[name] = Path(folder) / inner.name
+            with archive.open(name) as packed, staged[name].open("wb") as unpacked:
+                shutil.copyfileobj(packed, unpacked)
+            if hashlib.sha256(staged[name].read_bytes()).hexdigest() != digest:
+                raise Invalid("BACKUP_SUM", f"Контрольная сумма не совпала: {name}")
+        database.parent.mkdir(parents=True, exist_ok=True)
+        settings.media_dir.mkdir(parents=True, exist_ok=True)
+        for name, path in staged.items():
+            shutil.copyfile(path, database if name == "database.sqlite3" else settings.media_dir / path.name)
+    return len(staged) - 1
 
 
 def daily_backup(settings: Settings, today: date) -> Path | None:

@@ -64,7 +64,7 @@ def show(port: int, folder: Path) -> None:
     browser = edge()
     if browser:
         options = [f"--app={url}", f"--user-data-dir={folder / 'window'}", "--window-size=1440,920", "--no-first-run"]
-        extra = ["--no-default-browser-check", "--disable-background-mode", "--disable-sync"]
+        extra = ["--no-default-browser-check", "--disable-background-mode", "--disable-sync", "--disable-features=Translate"]
         started = time.monotonic()
         subprocess.run([browser, *options, *extra], check=False)
         if time.monotonic() - started > 5:
