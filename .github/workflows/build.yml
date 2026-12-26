@@ -1,0 +1,109 @@
+name: Сборка сайта и программы
+
+# Запуск: Actions → «Сборка сайта и программы» → Run workflow. Готовые файлы лежат внизу страницы запуска.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Сайт
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: read }
+    outputs: { pages: "${{ steps.pages.outputs.ready }}" }
+    steps:
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - run: python scripts/build_site.py
+      - name: Проверка готового сайта в трёх браузерах
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          npm run e2e:site
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: dist/*-site.zip, retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: site-screenshots, path: frontend/e2e/shots, retention-days: 30 }
+      - name: Включён ли раздел Pages
+        id: pages
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          kind=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || true)
+          if [ "$kind" = workflow ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Чтобы сайт открывался по ссылке, включите Settings → Pages → Source: GitHub Actions и запустите сборку ещё раз."; fi
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.ready == 'yes'
+        with: { path: build/site }
+
+  windows:
+    name: Программа для Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci && npm run build
+        working-directory: frontend
+        shell: bash
+      - run: pip install -c requirements.lock ".[scan,vision]" pyinstaller
+      - name: Inno Setup
+        shell: pwsh
+        run: if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - run: python scripts/build_windows.py
+      - name: Установка, приёмка, окно и удаление
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem dist\*-setup.exe)[0].FullName
+          $target = "$env:TEMP\ObjectMap-installed"
+          Start-Process $setup -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$target" -Wait
+          python scripts/acceptance.py --program "$target\ObjectMap.exe" --json dist\acceptance.json
+          if ($LASTEXITCODE -ne 0) { throw "приёмка установленной программы не прошла" }
+          python scripts/check_window.py "$target\ObjectMap.exe" shots\windows.png
+          if ($LASTEXITCODE -ne 0) { throw "проверка окна не прошла" }
+          Start-Process (Get-ChildItem "$target\unins*.exe")[0].FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          Start-Sleep 5
+          if (Test-Path "$target\ObjectMap.exe") { throw "программа не удалилась" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "dist/ObjectMap-*.*\ndist/SHA256SUMS.txt\ndist/acceptance.json", retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-screenshots, path: shots, retention-days: 30 }
+
+  publish:
+    name: Публикация сайта
+    needs: [site, windows]
+    if: needs.site.outputs.pages == 'yes'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

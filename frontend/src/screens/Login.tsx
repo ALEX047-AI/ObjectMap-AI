@@ -51,7 +51,7 @@ export function Login({ onDone }: { onDone: () => void }) {
   return (
     <main className="login">
       <form onSubmit={submit}>
-        <img src="/assets/icon.svg" alt="" width={64} height={64} />
+        <img src="assets/icon.svg" alt="" width={64} height={64} />
         <h1>ObjectMap</h1>
         {mode === 'token' ? (
           <Field label="Токен доступа" hint="Токен выдаёт администратор командой objectmap user-add">

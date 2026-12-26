@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "ObjectMap AI API",
-  "version": "2.2.0rc1"
+  "version": "2.2.0"
  },
  "paths": {
   "/api/v1/health": {

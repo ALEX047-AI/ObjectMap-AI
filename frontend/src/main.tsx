@@ -4,10 +4,12 @@ import '@fontsource-variable/golos-text/index.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { SITE } from './lib/engine'
+import { Boot } from './site/Boot'
 import './styles.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {SITE ? <Boot><App /></Boot> : <App />}
   </StrictMode>,
 )

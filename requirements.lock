@@ -1,4 +1,4 @@
-# Версии, с которыми выполнены испытания 2.2.0rc1 (Python 3.12). Установка: pip install -r requirements.lock
+# Версии, с которыми выполнены испытания 2.2.0 (Python 3.12). Установка: pip install -r requirements.lock
 alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0

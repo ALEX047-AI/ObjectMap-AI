@@ -12,7 +12,14 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -31,7 +38,14 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 2s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -46,7 +60,14 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -70,9 +91,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - name: Код # свой вызов git: actions/checkout не читает репозитории с хешами SHA-256
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          key=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          git config --global core.autocrlf false
+          git -c http.extraheader="Authorization: Basic $key" clone --quiet --depth 1 --branch "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

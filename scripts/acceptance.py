@@ -1,6 +1,7 @@
 """Приёмка установленной программы на этом компьютере: Windows или Linux, только стандартная библиотека.
 
 Запуск из окружения, куда установлен пакет: python acceptance.py [--json отчёт.json]
+Проверка программы для Windows: python acceptance.py --program путь\\к\\ObjectMap.exe
 Работает в новой временной папке на свободном порту и не касается рабочей базы.
 """
 
@@ -27,6 +28,7 @@ from typing import Any
 from uuid import uuid4
 
 CLI = [sys.executable, "-c", "from objectmap.cli import main; main()"]
+PROGRAM: list[str] = []  # собранная программа вместо пакета Python
 
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # адрес своей сети не идёт через прокси
 
@@ -55,10 +57,12 @@ class Server:
     def __init__(self, home: Path) -> None:
         self.home = home
         self.port = 0
+        self.first: list[str] = []  # что передать программе только при первом запуске
         self.env = {
             **os.environ,
             "OBJECTMAP_DATABASE_URL": f"sqlite:///{(home / 'data.db').as_posix()}",
             "OBJECTMAP_MEDIA_DIR": str(home / "media"),
+            "OBJECTMAP_HOME": str(home),
         }
         self.process: subprocess.Popen[bytes] | None = None
 
@@ -74,9 +78,9 @@ class Server:
                 self.port = probe.getsockname()[1]
         self.url = f"http://127.0.0.1:{self.port}"
         self.log = open(self.home / "server.log", "ab")  # noqa: SIM115
-        self.process = subprocess.Popen(
-            [*CLI, "serve", "--port", str(self.port)], cwd=self.home, env=self.env, stdout=self.log, stderr=self.log
-        )
+        serve = [*PROGRAM, "--no-window", f"--port={self.port}", *self.first] if PROGRAM else [*CLI, "serve", "--port", str(self.port)]
+        self.first = []
+        self.process = subprocess.Popen(serve, cwd=self.home, env=self.env, stdout=self.log, stderr=self.log)
         for _ in range(120):
             try:
                 self.get("/api/v1/ready")
@@ -191,10 +195,12 @@ class Acceptance:
         self.check("Подтверждение меняет место и маршрут", route() == (7.0, "R1/S1/L1/C1"), route())
 
         server.stop()
-        server.cli("backup", str(home / "копия.zip"))
+        if not PROGRAM:
+            server.cli("backup", str(home / "копия.zip"))
         server.start()
         self.check("После перезапуска данные на месте", route()[1] == "R1/S1/L1/C1", route())
-        archive = zipfile.ZipFile(io.BytesIO(server.send("/api/v1/backup")))
+        saved = server.send("/api/v1/backup")
+        archive = zipfile.ZipFile(io.BytesIO(saved))
         self.check("Копия скачивается из программы", archive.testzip() is None, archive.namelist()[:3])
         spaces = phone("/api/v1/spaces")["items"]
         self.check("Телефон работает и после перезапуска компьютера", len(spaces) >= 3, len(spaces))
@@ -204,7 +210,11 @@ class Acceptance:
         other = home / "восстановление"
         other.mkdir()
         restored = Server(other)
-        restored.cli("restore", str(home / "копия.zip"))
+        if PROGRAM:
+            (home / "копия.zip").write_bytes(saved)
+            restored.first = [str(home / "копия.zip")]
+        else:
+            restored.cli("restore", str(home / "копия.zip"))
         try:
             restored.start()
             self.check("Копия восстанавливается в новую папку", route(restored)[1] == "R1/S1/L1/C1", route(restored))
@@ -248,7 +258,9 @@ class Acceptance:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path)
+    parser.add_argument("--program", type=Path, help="собранная программа, например ObjectMap.exe")
     args = parser.parse_args()
+    PROGRAM[:] = [str(args.program.resolve())] if args.program else []
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     acceptance = Acceptance()
@@ -262,7 +274,7 @@ def main() -> int:
             print("ОСТАНОВЛЕНО  " + failure)
     passed = sum(s["пройдена"] for s in acceptance.steps)
     report = {
-        "objectmap": version("objectmap-ai"),
+        "objectmap": f"программа {args.program.name}" if args.program else version("objectmap-ai"),
         "система": platform.platform(),
         "python": platform.python_version(),
         "пройдено": passed,

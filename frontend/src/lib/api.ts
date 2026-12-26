@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ask, SITE } from './engine'
 
 export class ApiError extends Error {
   constructor(
@@ -35,10 +36,11 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
   if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
   let response: Response
   try {
-    response = await fetch(`/api/v1${path}`, { method, headers, signal, body: form ? body : body === undefined ? undefined : JSON.stringify(body) })
+    const init = { method, headers, signal, body: form ? body : body === undefined ? undefined : JSON.stringify(body) }
+    response = SITE ? await ask(path, init) : await fetch(`/api/v1${path}`, init)
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError('OFFLINE', 'Нет связи с сервером. Введённые данные сохранены на экране, повторите попытку', 0)
+    throw new ApiError('OFFLINE', `${SITE ? 'Программа в этой вкладке не ответила' : 'Нет связи с сервером'}. Введённые данные сохранены на экране, повторите попытку`, 0)
   }
   if (response.ok) return response
   const payload = await response.json().catch(() => null)

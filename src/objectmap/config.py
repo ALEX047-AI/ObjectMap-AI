@@ -11,7 +11,8 @@ from pathlib import Path
 class Settings:
     database_url: str = "sqlite:///objectmap2.sqlite3"
     media_dir: Path = Path("objectmap2-media")
-    # local — без входа, только с этого компьютера; token — вход по токену и серверные роли.
+    # local — без входа, только с этого компьютера; token — вход по токену и серверные роли;
+    # browser — сайт без сервера: программа целиком работает внутри одной вкладки браузера.
     auth: str = "local"
     allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost")
     max_upload_bytes: int = 15 * 1024 * 1024
@@ -22,7 +23,7 @@ class Settings:
     studio_dir: Path = field(default_factory=lambda: Path(__file__).resolve().parent / "studio")
 
     def __post_init__(self) -> None:
-        if self.auth not in ("local", "token"):
+        if self.auth not in ("local", "token", "browser"):
             raise ValueError("OBJECTMAP_AUTH: допустимы значения local и token")
 
     @classmethod

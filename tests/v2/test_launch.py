@@ -6,14 +6,12 @@ import socket
 import subprocess
 import sys
 import time
-from pathlib import Path
+import urllib.request
 
 import pytest
 
-from objectmap import cli
+from objectmap import cli, desktop
 from objectmap.main import app_version
-
-PACKAGING = Path(__file__).parents[2] / "packaging" / "windows"
 
 
 @pytest.fixture
@@ -76,29 +74,51 @@ def test_real_server_opens_the_browser_after_it_is_ready(tmp_path, occupied):
         log.close()
 
 
-def test_start_file_is_plain_ascii_with_windows_line_ends():
-    # cmd.exe читает файл в кодировке системы: кириллица внутри или конец строки LF ломают запуск.
-    raw = (PACKAGING / "start_objectmap.cmd").read_bytes()
-    raw.decode("ascii")
-    assert raw.count(b"\n") == raw.count(b"\r\n") > 10
+@pytest.fixture
+def program(tmp_path, monkeypatch):
+    """Программа для Windows на своей папке; вместо окна вызывается переданная функция."""
+    monkeypatch.setenv("OBJECTMAP_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(desktop, "edge", lambda: None)
+
+    def run(window, *args):
+        monkeypatch.setattr(desktop, "show", window)
+        return desktop.main(list(args))
+
+    return run
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="окно консоли есть только в Windows")
-def test_click_in_the_window_cannot_freeze_the_program(tmp_path):
-    code = (
-        "import ctypes, sys\n"
-        f"sys.path.insert(0, {str(PACKAGING)!r})\n"
-        "import start\n"
-        "k = ctypes.WinDLL('kernel32'); k.GetStdHandle.restype = ctypes.c_void_p\n"
-        "def quick():\n"
-        "    mode = ctypes.c_ulong()\n"
-        "    assert k.GetConsoleMode(ctypes.c_void_p(k.GetStdHandle(-10)), ctypes.byref(mode))\n"
-        "    return bool(mode.value & 0x40)\n"
-        "seen = []\n"
-        "for allowed in (True, False, True):\n"
-        "    start.selection(allowed); seen.append(quick())\n"
-        "open('seen.txt', 'w').write(repr(seen))\n"
-    )
-    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
-    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, creationflags=flags, check=True, timeout=60)
-    assert (tmp_path / "seen.txt").read_text() == "[True, False, True]"
+def ask(port, path, body=None):
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/api/v1{path}", data, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=10) as reply:
+        return reply.read()
+
+
+def test_program_stops_with_its_window_and_returns_a_copy(program, tmp_path, monkeypatch):
+    seen = {}
+
+    def first(port, folder):
+        ask(port, "/spaces", {"name": "Кладовая", "profile": "workshop"})
+        (tmp_path / "copy.zip").write_bytes(ask(port, "/backup"))
+        ask(port, "/spaces", {"name": "Лишнее", "profile": "workshop"})
+        monkeypatch.setattr(desktop.webbrowser, "open", lambda url: seen.update(second=url))
+        assert desktop.main([]) == 0  # второй запуск только показывает окно первой программы
+        assert desktop.main([str(tmp_path / "copy.zip")]) == 1  # копию нельзя вернуть под работающей программой
+        seen["port"] = port
+
+    assert program(first) == 0
+    assert seen["second"] == f"http://127.0.0.1:{seen['port']}/" and not cli._busy(seen["port"])
+    names = []
+    window = lambda port, folder: names.extend(s["name"] for s in json.loads(ask(port, "/spaces"))["items"])  # noqa: E731
+    assert program(window, str(tmp_path / "copy.zip")) == 0
+    assert "Кладовая" in names and "Лишнее" not in names
+    assert len(list((tmp_path / "home").glob("data-*/objectmap.sqlite3"))) == 1  # прежние данные отложены, а не удалены
+
+
+def test_broken_copy_leaves_the_data_in_place(program, tmp_path):
+    names = []
+    window = lambda port, folder: names.append(ask(port, "/spaces"))  # noqa: E731
+    assert program(window) == 0
+    (tmp_path / "bad.zip").write_bytes(b"not a zip")
+    assert program(window, str(tmp_path / "bad.zip")) == 1
+    assert program(window) == 0 and names[0] == names[1]

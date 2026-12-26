@@ -29,9 +29,9 @@ def _restore(point: tuple[int, int], turned: tuple[int, int], original: tuple[in
 
 
 class ZxingDecoder:
-    def __init__(self) -> None:
-        self._z: Any = import_module("zxingcpp")
-        self.version = f"zxing-cpp {metadata.version('zxing-cpp')}"
+    def __init__(self, library: Any = None, version: str = "") -> None:
+        self._z: Any = library or import_module("zxingcpp")
+        self.version = version or f"zxing-cpp {metadata.version('zxing-cpp')}"
         self._formats = [getattr(self._z.BarcodeFormat, name) for name in FORMATS]
 
     def decode(self, image: bytes) -> Decoding:

@@ -12,6 +12,7 @@ import { Settings } from './screens/Settings'
 import { Spaces } from './screens/Spaces'
 import { Studio } from './screens/Studio'
 import { Icon, type IconName } from './icons'
+import { SITE } from './lib/engine'
 import { Dialog, ErrorNote, Segmented } from './ui'
 
 const SCREENS: [Screen, string, IconName][] = [
@@ -141,7 +142,7 @@ function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => v
       <div className={`app${kiosk ? ' is-kiosk' : ''}`}>
         {!kiosk && (state || spaces.data) && (
           <nav className="rail" aria-label="Разделы">
-            <a href="#/" className="brand" aria-label="ObjectMap, все помещения"><img src="/assets/icon.svg" alt="" width={44} height={44} /></a>
+            <a href="#/" className="brand" aria-label="ObjectMap, все помещения"><img src="assets/icon.svg" alt="" width={44} height={44} /></a>
             {state && SCREENS.map((s) => tab(s))}
             {state && <button type="button" className="only-phone" aria-haspopup="dialog" onClick={() => setMore(true)}><Icon name="more" />Ещё</button>}
             <span className="spacer" />
@@ -179,7 +180,7 @@ function Workspace({ theme, toggleTheme }: { theme: string; toggleTheme: () => v
               <button type="button" onClick={() => (setMore(false), (location.hash = '/'))}><Icon name="home" />Все помещения</button>
               {hosting
                 ? <button type="button" onClick={() => (setMore(false), setExtra('phone'))}><Icon name="phone" />Телефон</button>
-                : <button type="button" onClick={() => (setMore(false), setExtra('home'))}><Icon name="plus" />Значок на экран «Домой»</button>}
+                : !SITE && <button type="button" onClick={() => (setMore(false), setExtra('home'))}><Icon name="plus" />Значок на экран «Домой»</button>}
               <button type="button" onClick={toggleTheme}><Icon name={dark ? 'sun' : 'moon'} />{themeTitle}</button>
               <button type="button" onClick={() => (setMore(false), go('navigator', { kiosk: '1' }))}><Icon name="screen" />Экран у входа</button>
             </div>

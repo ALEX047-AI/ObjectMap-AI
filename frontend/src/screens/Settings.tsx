@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useApp } from '../app-context'
 import { api, download, useLoad } from '../lib/api'
+import { forget, SITE } from '../lib/engine'
 import { when } from '../lib/format'
 import type { Capability, Profile } from '../lib/types'
 import { ErrorNote, Field, Note } from '../ui'
@@ -63,18 +64,27 @@ export function Settings() {
           <h2>Данные</h2>
           <button type="button" onClick={() => attempt(async () => download(await api.blob(`/spaces/${space.id}/export`), 'objectmap-space.json'))}>Скачать всё одним файлом</button>
           <p className="muted">Одно помещение: план, каталог, наблюдения и история, без изображений.</p>
-          {health.data?.auth === 'local' && (
+          {health.data && health.data.auth !== 'token' && health.data.auth !== 'code' && (
             <>
               <button type="button" onClick={() => attempt(async () => (download(await api.blob('/backup'), 'objectmap-copy.zip'), notify('Копия сохранена')))}>Скачать копию всех помещений</button>
-              <p className="muted">Вся база вместе с фотографиями. Каждый день программа сама сохраняет такую копию в папку backups рядом с базой и хранит семь последних.</p>
+              {SITE
+                ? <p className="muted">Вся база вместе с фотографиями. Сайт хранит данные только в этом браузере: если очистить его данные, вернуть их поможет копия.</p>
+                : <p className="muted">Вся база вместе с фотографиями. Каждый день программа сама сохраняет такую копию в папку backups рядом с базой и хранит семь последних.</p>}
             </>
+          )}
+          {SITE && (
+            <details className="more">
+              <summary>Начать заново</summary>
+              <p>Помещения, фотографии и история в этом браузере удалятся без возможности вернуть. Останутся примеры.</p>
+              <button type="button" className="danger" onClick={() => attempt(forget)}>Удалить мои данные из браузера</button>
+            </details>
           )}
           <h3>Целостность</h3>
           {integrity.data && (integrity.data.ok
             ? <Note kind="ok">Размещения совпадают с журналом. Событий: {integrity.data.events}, размещений: {integrity.data.open_placements}.</Note>
             : <Note kind="warning">Найдены расхождения: {integrity.data.problems.join(', ')}</Note>)}
           <ErrorNote error={integrity.error} onRetry={integrity.reload} />
-          {health.data && <p className="muted">Версия {health.data.version}. {health.data.auth === 'local' ? 'Работает на этом компьютере' : 'Вы подключены по сети'}.</p>}
+          {health.data && <p className="muted">Версия {health.data.version}. {{ local: 'Работает на этом компьютере', browser: 'Работает внутри этой вкладки, без сервера' }[health.data.auth] ?? 'Вы подключены по сети'}.</p>}
         </section>
       </div>
       <details className="box" open>

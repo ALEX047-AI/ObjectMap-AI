@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useApp } from '../app-context'
 import { Icon } from '../icons'
 import { api } from '../lib/api'
+import { SITE } from '../lib/engine'
 import type { Product, Recognition } from '../lib/types'
 import { Dialog, ErrorNote, Note } from '../ui'
 import { labelText, ScanPreview, shrink } from './LabelScan'
@@ -32,7 +33,7 @@ export function lookText({ look, labels }: Recognition): string | null {
   if (look.status === 'choose') return 'Точно сказать нельзя. Выберите сами:'
   if (labels?.labels.length) return null
   if (look.status === 'no_photos') return 'В карточках пока нет фотографий, сравнивать не с чем. Добавьте фото предмета, и он будет узнаваться.'
-  if (look.status === 'unavailable') return 'Узнавание по виду на этом компьютере не установлено, читаются только метки.'
+  if (look.status === 'unavailable') return `Узнавание по виду ${SITE ? 'не загрузилось, обновите страницу' : 'на этом компьютере не установлено'}. Пока читаются только метки.`
   return 'Не узнаю предмет. Снимите ближе и ровнее, чтобы были видны рисунок или надписи. Гладкие одноцветные вещи по фото не узнаются.'
 }
 
@@ -84,7 +85,7 @@ export function PhotoFind({ onClose, onChoose }: { onClose: () => void; onChoose
         </section>
       )}
       <PhotoButtons busy={busy} onFile={(f) => void look(f)} />
-      <p className="muted">Снимок обрабатывается на вашем сервере ObjectMap и не сохраняется.</p>
+      <p className="muted">Снимок обрабатывается {SITE ? 'в этой вкладке браузера' : 'самой программой'}, никуда не отправляется и не сохраняется.</p>
     </Dialog>
   )
 }
