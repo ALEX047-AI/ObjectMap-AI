@@ -29,6 +29,7 @@ from .main import app_version, create_app
 
 PORT = 8000
 TITLE = "ObjectMap"
+WINDOW_WAIT = 180  # секунд до первого окна: на занятом компьютере Edge открывается долго
 QUESTION, WARNING = 0x24, 0x30  # значки и кнопки MessageBox: «Да/Нет» и «ОК»
 
 
@@ -58,18 +59,62 @@ def edge() -> str | None:
     return next((str(p) for p in places if p.is_file()), None)
 
 
+def windows() -> set[int]:
+    """Открытые окна ObjectMap. Окно самого Edge с такой же вкладкой не считается: его заголовок кончается на «Edge»."""
+    if sys.platform != "win32":
+        return set()
+    import ctypes
+    from ctypes import wintypes
+
+    user = ctypes.windll.user32
+    found: set[int] = set()
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(handle: int, _: int) -> bool:
+        title, kind = ctypes.create_unicode_buffer(200), ctypes.create_unicode_buffer(100)
+        user.GetWindowTextW(handle, title, 200)
+        user.GetClassNameW(handle, kind, 100)
+        ours = title.value.startswith(TITLE) and not title.value.endswith("Edge")
+        if ours and kind.value.startswith("Chrome_WidgetWin") and user.IsWindowVisible(handle):
+            found.add(handle)
+        return True
+
+    user.EnumWindows(visit, 0)
+    return found
+
+
+def is_open(window: int) -> bool:
+    """Заголовок при обновлении страницы на миг меняется, поэтому открытое окно узнаётся по номеру."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    return bool(ctypes.windll.user32.IsWindow(window) and ctypes.windll.user32.IsWindowVisible(window))
+
+
 def show(port: int, folder: Path) -> None:
-    """Показать окно и вернуться, когда его закроют."""
+    """Показать окно и вернуться, когда его закроют.
+
+    Ждать конца процесса Edge нельзя: на занятом компьютере он остаётся в памяти ещё несколько минут.
+    """
     url = f"http://127.0.0.1:{port}/"
     browser = edge()
     if browser:
         options = [f"--app={url}", f"--user-data-dir={folder / 'window'}", "--window-size=1440,920", "--no-first-run"]
         extra = ["--no-default-browser-check", "--disable-background-mode", "--disable-sync", "--disable-features=Translate"]
-        started = time.monotonic()
-        subprocess.run([browser, *options, *extra], check=False)
-        if time.monotonic() - started > 5:
-            return
-        # Окно передано уже работающему Edge с этим же профилем или не открылось вовсе.
+        others = windows()
+        process = subprocess.Popen([browser, *options, *extra])
+        handed, patience = False, time.monotonic() + WINDOW_WAIT
+        while time.monotonic() < patience:
+            ours = windows() - others
+            while ours:  # второй запуск открывает ещё одно окно этой же программы
+                time.sleep(0.5)
+                ours = {w for w in ours | (windows() - others) if is_open(w)}
+                if not ours:
+                    return
+            if process.poll() is not None and not handed:  # окно передано уже работающему Edge и вот-вот появится
+                handed, patience = True, time.monotonic() + 15
+            time.sleep(0.2)
     webbrowser.open(url)
     tell("ObjectMap открыт в браузере и работает, пока открыто это сообщение.\n\nНажмите «ОК», чтобы остановить программу.")
 
@@ -134,7 +179,9 @@ def main(argv: list[str] | None = None) -> int:
     cli._copy_today(settings)  # до запуска: новая версия программы может обновить базу
     Thread(target=cli._copy_every_day, args=(settings,), daemon=True).start()
     app = create_app(Settings(database_url=settings.database_url, media_dir=settings.media_dir, port=port))
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, proxy_headers=False, log_config=None))
+    server = uvicorn.Server(
+        uvicorn.Config(app, host="127.0.0.1", port=port, proxy_headers=False, log_config=None, timeout_graceful_shutdown=5)
+    )
     work = Thread(target=server.run)
     work.start()
     while work.is_alive() and not cli._health(port):

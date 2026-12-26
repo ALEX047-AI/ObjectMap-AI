@@ -87,6 +87,22 @@ def program(tmp_path, monkeypatch):
     return run
 
 
+@pytest.mark.parametrize("handed", [False, True])
+def test_window_is_watched_and_not_the_browser_process(monkeypatch, tmp_path, handed):
+    """Процесс Edge после закрытия окна живёт ещё минуты, а при втором открытии сразу передаёт окно прежнему."""
+    screens = iter([{1}, {1}, {1, 7}, {1, 7, 8}, {1}, {1}])  # чужое окно 1, наше 7, ещё одно наше 8, потом заголовок пропал
+    left = iter([True, True, True, False, False])
+    process = type("Edge", (), {"poll": lambda self: 0 if handed else None})
+    monkeypatch.setattr(desktop, "edge", lambda: "msedge.exe")
+    monkeypatch.setattr(desktop.subprocess, "Popen", lambda command: process())
+    monkeypatch.setattr(desktop, "windows", lambda: next(screens))
+    monkeypatch.setattr(desktop, "is_open", lambda window: next(left))
+    monkeypatch.setattr(desktop.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(desktop.webbrowser, "open", lambda url: pytest.fail("окно уже есть"))
+    desktop.show(8000, tmp_path)
+    assert next(left, None) is None
+
+
 def ask(port, path, body=None):
     data = None if body is None else json.dumps(body).encode()
     request = urllib.request.Request(f"http://127.0.0.1:{port}/api/v1{path}", data, {"Content-Type": "application/json"})

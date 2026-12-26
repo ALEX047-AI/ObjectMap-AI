@@ -66,8 +66,9 @@ def main() -> int:
         ImageGrab.grab().save(picture)
         assert process.poll() is None, "программа остановилась раньше окна"
         ctypes.windll.user32.PostMessageW(wintypes.HWND(handle), 0x10, 0, 0)  # WM_CLOSE, как крестик
+        closed = time.monotonic()
         code = process.wait(40)
-        print(f"После закрытия окна программа остановилась, код {code}")
+        print(f"После закрытия окна программа остановилась за {time.monotonic() - closed:.1f} с, код {code}")
         return code
 
 
