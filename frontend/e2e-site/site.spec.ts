@@ -59,7 +59,9 @@ test('поиск, путь, своя запись; всё остаётся по�
   await dialog.getByLabel('Артикул').fill('M-1')
   await dialog.getByRole('button', { name: /Сохранить|Добавить/ }).click()
   await expect(dialog).toHaveCount(0)
+  expect(errors).toEqual([])
   await page.reload()
+  errors.length = 0 // Firefox иногда сообщает об ошибке программы, которую перезагрузка остановила на полуслове
   await expect(page.getByText('Молоток с синей ручкой').first()).toBeVisible()
   expect(errors).toEqual([])
   expect(outside).toEqual([])
