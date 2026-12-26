@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import logging
 from importlib import import_module, metadata
 from math import atan2, cos, degrees, radians, sin
 from typing import Any
@@ -106,5 +107,6 @@ def load_decoder() -> LabelDecoder:
     """Настоящий декодер, если библиотека установлена и загружается на этой машине; иначе честный отказ."""
     try:
         return ZxingDecoder()
-    except (ImportError, OSError, AttributeError, metadata.PackageNotFoundError):
+    except (ImportError, OSError, AttributeError, metadata.PackageNotFoundError) as exc:
+        logging.getLogger(__name__).warning("Чтение меток недоступно: %s: %s", type(exc).__name__, exc)
         return MissingDecoder()

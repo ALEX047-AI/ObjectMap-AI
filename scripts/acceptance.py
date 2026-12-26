@@ -272,6 +272,9 @@ def main() -> int:
             detail = error.read().decode(errors="replace")[:500] if isinstance(error, urllib.error.HTTPError) else ""
             failure = f"{type(error).__name__}: {error} {detail}".strip()
             print("ОСТАНОВЛЕНО  " + failure)
+        if failure or not all(s["пройдена"] for s in acceptance.steps):
+            for log in Path(folder).rglob("log.txt"):
+                print(f"{log.name}: {log.read_text(encoding='utf-8', errors='replace')[-2000:]}")
     passed = sum(s["пройдена"] for s in acceptance.steps)
     report = {
         "objectmap": f"программа {args.program.name}" if args.program else version("objectmap-ai"),

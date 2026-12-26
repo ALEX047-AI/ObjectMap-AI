@@ -5,7 +5,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
+from PyInstaller.utils.hooks import collect_data_files, collect_delvewheel_libs_directory, collect_submodules, copy_metadata
 
 root = Path(SPECPATH).parents[1]
 version = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
@@ -32,8 +32,14 @@ def about_file():
     return v.VSVersionInfo(ffi=v.FixedFileInfo(filevers=numbers, prodvers=numbers), kids=kids)
 
 
+# Декодер меток собран для общего интерфейса Python (python3.dll), а его библиотека C++ лежит рядом с пакетом.
+libraries = collect_delvewheel_libs_directory("zxingcpp", "zxing_cpp.libs")[1]
+if sys.platform == "win32":
+    libraries.append((str(Path(sys.base_prefix) / "python3.dll"), "."))
+
 work = Analysis(
     [str(root / "packaging/windows/program.py")],
+    binaries=libraries,
     datas=[
         (str(package / "studio"), "objectmap/studio"),
         # Alembic читает миграции как файлы, а AnyIO читает собственный исходный текст.
@@ -45,7 +51,7 @@ work = Analysis(
         (str(root / "LICENSE"), "."),
         (str(root / "THIRD_PARTY_NOTICES.md"), "."),
     ],
-    hiddenimports=["zxingcpp", "cv2", "sqlite3", "logging.config", *collect_submodules("anyio"), *collect_submodules("uvicorn")],
+    hiddenimports=["zxingcpp", "zxingcpp.zxingcpp", "cv2", "sqlite3", "logging.config", *collect_submodules("anyio"), *collect_submodules("uvicorn")],
     excludes=["tkinter", "pytest", "psycopg", "psycopg_binary", "mypy"],
 )
 EXE_NAME = "ObjectMap"

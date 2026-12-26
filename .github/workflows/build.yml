@@ -92,6 +92,7 @@ jobs:
           Start-Sleep 5
           if (Test-Path "$target\ObjectMap.exe") { throw "программа не удалилась" }
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: windows, path: "dist/ObjectMap-*.*\ndist/SHA256SUMS.txt\ndist/acceptance.json", retention-days: 30 }
       - uses: actions/upload-artifact@v4
         if: always()
