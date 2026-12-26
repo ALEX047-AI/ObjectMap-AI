@@ -178,7 +178,7 @@ def test_slow_name_lookup_does_not_hold_the_screen(monkeypatch):
 
 
 def test_virtual_networks_come_last(monkeypatch):
-    """Так было на компьютере владельца: наружу ведёт VPN, а первым по имени стоит адрес WSL."""
+    """Встретилось на компьютере с Windows 11: наружу ведёт VPN, а первым по имени стоит адрес WSL."""
     monkeypatch.setattr(lan._named, "get", lambda: ["172.24.224.1", "192.168.1.206", "100.78.126.121", "192.168.1.185"])
     monkeypatch.setattr(lan, "_way_out", lambda source="": "" if source == "172.24.224.1" else source or "100.78.126.121")
     assert lan.private_addresses() == ["192.168.1.206", "192.168.1.185", "172.24.224.1"]
